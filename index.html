@@ -263,7 +263,7 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
       <div class="play-grid" id="play-sliders"></div>
       <div class="play-cats">
         <label class="cat" id="qc-pma"><input type="checkbox" id="q-pma">
-          <span class="t"><b>PMA filed (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
+          <span class="t"><b>PMA approved (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
           <span class="v">+8%/yr on BTM</span></label>
         <label class="cat" id="qc-mtx"><input type="checkbox" id="q-mtx">
           <span class="t"><b>MTX breakout</b><i>Hypothetical additional adoption beyond the growth rate you entered</i></span>
@@ -339,7 +339,7 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
       <div class="panel">
         <h3 am>Catalysts (optional uplifts)</h3>
         <label class="cat" id="c-pma"><input type="checkbox" id="k-pma">
-          <span class="t"><b>PMA filed (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
+          <span class="t"><b>PMA approved (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
           <span class="v">+8%/yr on BTM</span></label>
         <label class="cat" id="c-mtx"><input type="checkbox" id="k-mtx">
           <span class="t"><b>MTX breakout</b><i>Hypothetical additional adoption beyond the growth rate you entered</i></span>
@@ -715,7 +715,7 @@ function applyHash(){
 function scenURL(){return "https://investorintelligence.github.io/pnv-calc/"+scenarioHash()}
 
 /* ---- export ---- */
-function catList(){var a=[];if(cats.pma)a.push("PMA filed — approval");if(cats.mtx)a.push("MTX breakout");if(cats.fac)a.push("new facility");return a.length?a.join(", "):"none"}
+function catList(){var a=[];if(cats.pma)a.push("PMA approved");if(cats.mtx)a.push("MTX breakout");if(cats.fac)a.push("new facility");return a.length?a.join(", "):"none"}
 function genExport(){
   read(); var r=calc(), last=r.last, up=(r.px/inputs.px-1)*100;
   var gB=(inputs.btmG+(cats.pma?8:0)), gM=(inputs.mtxG+(cats.mtx?15:0));
