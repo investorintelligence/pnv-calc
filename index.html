@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PNV Analyst Consensus &amp; Custom Scenario Model — v04</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#0e1730; --line:#22304f;
+  --ink:#e8eefb; --mut:#8fa1c2; --dim:#5c6b8a;
+  --acc:#3b82f6; --acc2:#22d3ee; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --btm:#3b82f6; --mtx:#22d3ee; --barda:#8b5cf6; --other:#f59e0b;
+}
+body.light{
+  --bg:#f4f7fc; --panel:#ffffff; --panel2:#eef3fa; --line:#d7e0ef;
+  --ink:#17264a; --mut:#54648a; --dim:#8492ad;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---- hero ---- */
+.hero{padding:18px 0 12px;background:
+  radial-gradient(700px 300px at 15% 0%,rgba(59,130,246,.22),transparent 60%),
+  radial-gradient(700px 320px at 85% 10%,rgba(34,211,238,.14),transparent 60%),
+  linear-gradient(180deg,#0d1630 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--line)}
+.kicker{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);
+  border:1px solid rgba(34,211,238,.35);border-radius:999px;padding:2px 9px;margin-bottom:7px}
+.hero h1{font-size:clamp(20px,3vw,27px);font-weight:700;letter-spacing:-.02em}
+.hero h1 span{color:var(--acc2)}
+.hero p.sub{color:var(--mut);max-width:720px;margin-top:4px;font-size:13px}
+.market-quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mut)}
+.market-quote strong{color:var(--ink);font-size:15px}.market-quote a{color:var(--acc2)}
+.market-quote #market-use{flex-basis:100%}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.hstat{background:rgba(17,26,46,.75);border:1px solid var(--line);border-radius:12px;padding:10px 14px;backdrop-filter:blur(4px)}
+.hstat .l{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.hstat .v{font-size:21px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.hstat .s{font-size:11px;margin-top:1px}
+.market-stat{border:2px solid var(--acc);background:var(--panel)}
+.market-stat .v{font-size:30px;color:var(--ink)}
+.market-stat .l{color:var(--ink);font-weight:700}
+.market-change{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}
+.market-change.positive{color:#34d399}.market-change.negative{color:#f87171}
+.market-change.neutral{color:var(--mut)}
+body.light .market-change.positive{color:#147d46}body.light .market-change.negative{color:#b42318}
+.up{color:var(--good)} .dn{color:var(--bad)}
+
+/* ---- layout ---- */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:10px;margin-top:10px}
+.layout>*{min-width:0}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.panel h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:7px;
+  padding-left:9px;border-left:3px solid var(--acc)}
+.panel h3.cy{border-left-color:var(--acc2)}
+.panel h3.gr{border-left-color:var(--good)}
+.panel h3.am{border-left-color:var(--warn)}
+
+/* ---- scenario pills ---- */
+.scen{display:flex;gap:8px;margin-bottom:6px}
+.scen button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);
+  border-radius:9px;padding:9px 0;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.scen button:hover{color:var(--ink);border-color:var(--acc)}
+.scen button.on{background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(34,211,238,.18));
+  border-color:var(--acc);color:var(--ink)}
+
+/* ---- input rows ---- */
+.row{margin-bottom:6px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1px}
+.row label{font-size:13px;color:var(--ink)}
+.row .num{display:flex;align-items:center;gap:4px}
+.row input[type=number]{width:74px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+  color:var(--acc2);font-size:13px;font-weight:600;padding:4px 7px;text-align:right;font-variant-numeric:tabular-nums}
+.row input[type=number]:focus{outline:none;border-color:var(--acc)}
+.row .unit{font-size:11px;color:var(--dim)}
+.row input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+  background:var(--line);outline:none;margin-top:3px;cursor:pointer}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc2);border:2px solid #0b1220;box-shadow:0 0 0 2px var(--acc2)}
+.row input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc2);border:2px solid #0b1220}
+.hint{font-size:11px;color:var(--dim);margin-top:2px}
+.seg{border-left:2px solid var(--line);padding-left:8px;margin:7px 0 3px;font-size:11.5px;color:var(--mut);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+
+/* ---- catalysts ---- */
+.cat{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;
+  margin-bottom:5px;cursor:pointer;transition:.15s;background:var(--panel2)}
+.cat:hover{border-color:var(--acc)}
+.cat.on{border-color:var(--good);background:rgba(52,211,153,.08)}
+.cat input{accent-color:var(--good);width:15px;height:15px}
+.cat .t{flex:1;font-size:12.5px}
+.cat .t b{display:block;font-size:13px}
+.cat .t i{color:var(--dim);font-style:normal;font-size:11px}
+.cat .v{color:var(--good);font-size:12px;font-weight:700;white-space:nowrap}
+
+/* ---- outputs ---- */
+.bigres{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px;position:relative;overflow:hidden}
+.res::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--acc)}
+.res.hl::before{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.res .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.res .v{font-size:17px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+.res .s{font-size:10.5px;color:var(--mut);margin-top:0}
+
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px 4px;margin-bottom:8px}
+.chartbox h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:6px}
+canvas{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--mut);padding:5px 0 3px}
+
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);text-align:right;
+  padding:4px 7px;border-bottom:1px solid var(--line);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td{padding:4px 7px;border-bottom:1px solid rgba(34,48,79,.5);text-align:right;color:var(--ink)}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);color:var(--acc2)}
+.sens td{text-align:center;font-weight:600}
+.sens td.me{outline:2px solid var(--acc2);outline-offset:-2px;border-radius:4px}
+.g{color:var(--good)} .r{color:var(--bad)} .y{color:var(--warn)}
+
+.foot{color:var(--dim);font-size:10.5px;padding:8px 0 16px;line-height:1.55}
+
+/* ---- export ---- */
+.xport{background:var(--panel);border:1px solid rgba(34,211,238,.35);border-radius:10px;padding:10px;margin-bottom:8px}
+.xport .btns{display:flex;gap:8px;margin:6px 0}
+.xport button{background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(34,211,238,.2));border:1px solid var(--acc2);
+  color:var(--ink);border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.xport button:hover{filter:brightness(1.2)}
+.xport textarea{width:100%;height:170px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font:11px/1.45 ui-monospace,Menlo,monospace;padding:8px;resize:vertical}
+.copied{color:var(--good);font-size:11.5px;margin-left:6px;opacity:0;transition:.3s}
+.foot b{color:var(--mut)}
+.src{font-size:10.5px;color:var(--dim);margin-top:6px}
+.src a{color:var(--dim)}
+
+/* ---- mobile (iPhone 12 ~390px) ---- */
+@media(max-width:480px){
+  .wrap{padding:0 12px}
+  body{font-size:14px}
+  .hero{padding:14px 0 10px}
+  .hero h1{font-size:21px}
+  .hero p.sub{font-size:12px}
+  .hero-stats{grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+  .hstat{padding:8px 10px;border-radius:10px}
+  .hstat .v{font-size:17px}
+  .layout{gap:8px;margin-top:8px}
+  .panel{padding:8px;border-radius:9px}
+  .scen button{padding:7px 0;font-size:12px}
+  .row input[type=number]{width:64px;font-size:12px}
+  .cat .t{font-size:11.5px}
+  .cat .t b{font-size:12px}
+  .cat .v{font-size:10.5px}
+  .bigres{grid-template-columns:repeat(2,1fr);gap:6px}
+  .res{padding:6px 9px}
+  .res .v{font-size:15px}
+  table{font-size:11px}
+  th,td{padding:3px 5px}
+  .xport .btns{flex-wrap:wrap}
+  .xport textarea{height:150px}
+  .foot{font-size:10px}
+}
+/* ---- light theme ---- */
+body.light .hero{background:
+  radial-gradient(700px 300px at 15% 0%,rgba(59,130,246,.10),transparent 60%),
+  radial-gradient(700px 320px at 85% 10%,rgba(34,211,238,.09),transparent 60%),
+  linear-gradient(180deg,#e8eef9 0%,var(--bg) 100%)}
+body.light .hstat{background:rgba(255,255,255,.8)}
+.hstat.modelled-stat{background:rgba(235,116,79,.08);border-color:rgba(235,116,79,.22)}
+body.light .hstat.modelled-stat{background:#fff6f2;border-color:rgba(235,116,79,.22)}
+.scenario-badge{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:6px;background:rgba(235,116,79,.17);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+/* ---- interactive play panel (inside hero) ---- */
+.play{position:relative;margin-bottom:16px;padding:16px 18px 14px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(59,130,246,.24),rgba(34,211,238,.11) 45%,rgba(17,26,46,.62));
+  border:1px solid rgba(34,211,238,.30);backdrop-filter:blur(8px);
+  box-shadow:0 12px 44px rgba(2,8,23,.55),inset 0 1px 0 rgba(232,238,251,.06)}
+.play::before{content:"";position:absolute;inset:-1px;border-radius:16px;padding:1px;
+  background:linear-gradient(120deg,rgba(59,130,246,.65),rgba(34,211,238,.35) 40%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.play .kicker{margin-bottom:6px}
+.play h2{font-size:clamp(17px,2.4vw,22px);font-weight:700;letter-spacing:-.02em}
+.play h2 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.play .sub{margin-top:3px}
+.play-result{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;margin:12px 0 4px;font-size:15px;color:var(--mut)}
+.play-result strong{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums}
+.play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;margin-top:8px}
+.play-grid .row{margin-bottom:0}
+.play-grid .row label{font-size:12px;color:var(--mut);font-weight:600}
+.play-grid .row input[type=range]{height:6px;margin-top:9px;cursor:pointer;touch-action:pan-y}
+.play-grid .row input[type=range]::-webkit-slider-thumb{width:18px;height:18px}
+.play-grid .row input[type=range]::-moz-range-thumb{width:16px;height:16px}
+.play-grid output{font-size:14px;font-weight:700;color:var(--acc2);font-variant-numeric:tabular-nums}
+.play-foot{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px}
+.play-foot label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);cursor:pointer}
+.play-foot input[type=checkbox]{accent-color:var(--acc2);width:15px;height:15px}
+.play-foot p{flex-basis:100%;font-size:11px;color:var(--dim);margin:0}
+@media(max-width:600px){.play-grid{grid-template-columns:1fr}.play{padding:14px 14px 12px}}
+body.light .play{background:linear-gradient(160deg,rgba(59,130,246,.14),rgba(34,211,238,.08) 45%,rgba(255,255,255,.82));
+  box-shadow:0 12px 34px rgba(23,38,74,.10)}
+#custom-model{margin:18px 0}
+#custom-model>summary{cursor:pointer;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700}
+.consensus-source{margin-top:12px;font-size:12px;color:var(--mut)}
+.consensus-source a,.foot a,.hint a{color:var(--acc)}
+body.light .kicker{border-color:rgba(0,140,180,.4)}
+body.light .row input[type=number],body.light input[type=number]{color:var(--ink) !important}
+body.light .cat .v{color:var(--ink)}
+body.light .srow .t b,body.light .t b{color:var(--ink)}
+/* ---- theme toggle ---- */
+.theme-tg{position:fixed;top:14px;right:14px;z-index:200;display:flex;gap:6px}
+.theme-tg button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;padding:0}
+.theme-tg button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-tg button:hover{color:var(--acc2);border-color:var(--acc2)}
+.theme-tg button.on{color:var(--acc2);border-color:var(--acc2);background:var(--panel2)}
+</style>
+</head>
+<body>
+
+<div class="theme-tg">
+  <button id="tg-dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button id="tg-light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">Community model · ASX:PNV · <b style="color:#f87171;font-size:15px">v04</b></div>
+    <h1>PolyNovo <span>analyst consensus</span></h1>
+    <div class="market-quote" aria-live="polite"><strong>ASX:PNV quote information</strong><span id="market-detail">Fetching latest available price</span><span id="market-use"></span></div>
+    <p class="sub">A sourced snapshot of analysts’ 12-month price targets, compared with the latest available market quote. The optional custom model below lets you test your own assumptions separately.</p>
+    <div class="hero-stats">
+      <div class="hstat market-stat"><div class="l">Latest market price · AUD</div><div class="v" id="market-price">Loading…</div><div class="market-change neutral" id="market-change" aria-live="polite">—</div><div class="s">Change vs previous close · may be delayed</div></div>
+      <div class="hstat modelled-stat"><span class="scenario-badge">Analyst consensus</span><div class="l">Average 12-month target · AUD</div><div class="v">A$1.25</div><div class="s" id="consensus-upside">Awaiting market quote for comparison</div><div class="s">Seven analysts · S&amp;P Global sample</div></div>
+      <div class="hstat"><div class="l">Median 12-month target</div><div class="v">A$1.21</div><div class="s">Middle analyst estimate</div></div>
+      <div class="hstat"><div class="l">Analyst target range</div><div class="v">A$0.95–1.70</div><div class="s">Lowest to highest target—not a confidence interval</div></div>
+    </div>
+    <div class="consensus-source"><a href="https://stockanalysis.com/quote/asx/PNV/forecast/" target="_blank" rel="noopener">Source: Stock Analysis, citing S&amp;P Global</a> · Target update: <b>28 August 2026</b>. This is a dated snapshot, not a live consensus feed. “12-month” describes the source’s target horizon; it does not restart when you open this page. Coverage differs between providers. Targets are estimates, not guarantees or personalised advice; the percentage gap excludes dividends and costs.</div>
+    <div class="btns"><button id="b-consensus-copy">Copy consensus summary</button><span id="consensus-copy-status" aria-live="polite"></span></div>
+    <textarea id="consensus-text" hidden readonly aria-label="Consensus summary to copy" style="width:100%;min-height:180px;margin-top:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:12px"></textarea>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+      <button id="b-snap" style="background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(34,211,238,.2));border:1px solid var(--acc2);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">Copy screenshot</button>
+      <button id="b-snapdl" style="background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">Download screenshot</button>
+      <button id="b-slink" style="background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(34,211,238,.2));border:1px solid var(--acc2);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">Copy page link</button>
+      <span style="font-size:11px;color:var(--dim)">captures the whole page as an image</span>
+      <span class="copied" id="snap-msg" style="margin-left:0">Copied!</span>
+    </div>
+    <section class="play" aria-labelledby="play-title">
+      <span class="kicker">Interactive · custom model</span>
+      <h2 id="play-title">Try your own <em>scenario</em></h2>
+      <p class="sub">Move the sliders. See the impact. Your model—not analyst consensus.</p>
+      <div class="play-result" aria-live="polite"><span>Modelled value today <strong id="play-value">—</strong></span><span id="play-gap">Fetching latest share price…</span></div>
+      <div class="play-grid" id="play-sliders"></div>
+      <div class="play-foot">
+        <label><input type="checkbox" id="custom-price"> Use a custom comparison price</label>
+        <p><span id="play-assumptions">Growth tapers each year. Value is discounted; all detailed assumptions below still apply.</span> · <span id="comparison-status" role="status">Fetching latest available share price…</span></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="wrap">
+  <details id="custom-model">
+  <summary>Explore a custom scenario · independent of analyst consensus</summary>
+  <div class="hero-stats">
+    <div class="hstat modelled-stat"><span class="scenario-badge" id="hs-scenario" aria-live="polite">Custom model</span><div class="l">Modelled value today</div><div class="v" id="hs-price">—</div><div class="s" id="hs-discount"></div><div class="s" id="hs-updown">—</div></div>
+    <div class="hstat"><div class="l">Custom comparison price</div><div class="v" id="hs-today">—</div><div class="s" id="hs-mcap">—</div></div>
+    <div class="hstat"><div class="l">FY+<span id="hs-year">4</span> revenue</div><div class="v" id="hs-rev">—</div><div class="s" id="hs-ebitda">—</div></div>
+    <div class="hstat"><div class="l">Custom exit EV / EBITDA</div><div class="v" id="hs-mult">—</div></div>
+  </div>
+  <div class="layout">
+
+    <!-- ================= INPUTS ================= -->
+    <aside>
+      <div class="panel">
+        <h3>Illustrative model presets</h3>
+        <div class="scen">
+          <button id="b-bear">Lower</button>
+          <button id="b-base" class="on">Reference</button>
+          <button id="b-bull">Higher</button>
+        </div>
+        <div class="hint">These are sample operating assumptions for exploration, not analyst forecasts or company guidance. They do not calculate or alter the consensus target above. Presets reset to four years and clear catalysts; your comparison price stays unchanged. All assume 12% required return, the FY26 cash position exit net cash and zero additional dilution. Test funding stress separately.</div>
+      </div>
+
+      <div class="panel">
+        <h3 cy>Revenue drivers ($m FY26 base)</h3>
+
+        <div class="seg"><span class="dot" style="background:var(--btm)"></span>NovoSorb&reg; BTM — $125.8m FY26 (+12.3%)</div>
+        <div class="row"><div class="top"><label>BTM growth p.a.</label><span class="num"><input type="number" id="n-btmG" value="14" step="1"><span class="unit">%</span></span></div>
+          <input type="range" id="r-btmG" min="-10" max="30" step="1" value="14"></div>
+
+        <div class="seg"><span class="dot" style="background:var(--mtx)"></span>NovoSorb&reg; MTX — $12.6m FY26 (+89.6%)</div>
+        <div class="hint"><a href="https://investors.polynovo.com/announcements/LQQqp6-fy26-full-year-results-investor-presentation" target="_blank" rel="noopener">FY26 presentation, slides 13–14</a>: global MTX growth 89.6%; US growth 83.7%. Reference uses 85% first-year MTX growth, tapering 10% each year. This forward assumption draws on historical growth; it is not company guidance or analyst consensus.</div>
+        <div class="row"><div class="top"><label>MTX growth p.a.</label><span class="num"><input type="number" id="n-mtxG" value="85" step="1"><span class="unit">%</span></span></div>
+          <input type="range" id="r-mtxG" min="0" max="200" step="1" value="85"></div>
+
+        <div class="seg"><span class="dot" style="background:var(--barda)"></span>BARDA + other income — $11.6m FY26</div>
+        <div class="row"><div class="top"><label>Other revenue (flat $)</label><span class="num"><input type="number" id="n-oth" value="0" step="0.5"><span class="unit">$m</span></span></div>
+          <input type="range" id="r-oth" min="0" max="15" step="0.5" value="0"></div>
+        <div class="hint">FY26 non-product revenue/income was $11.6m, including a $6.0m insurance receipt. Forecast other income defaults to zero: enter only a recurring contribution you can justify.</div>
+
+        <div class="row" style="margin-top:14px"><div class="top"><label>Forecast years</label><span class="num"><input type="number" id="n-yrs" value="4" step="1"><span class="unit">yrs</span></span></div>
+          <input type="range" id="r-yrs" min="2" max="7" step="1" value="4"></div>
+        <div class="row"><div class="top"><label>Growth decay /yr</label><span class="num"><input type="number" id="n-dec" value="10" step="1"><span class="unit">%</span></span></div>
+          <input type="range" id="r-dec" min="0" max="30" step="1" value="10"></div>
+        <div class="hint">Each year's growth = previous × (1 − decay). Models maturing adoption.</div>
+      </div>
+
+      <div class="panel">
+        <h3 gr>Profitability</h3>
+        <div class="row"><div class="top"><label>Target EBITDA margin</label><span class="num"><input type="number" id="n-mar" value="18" step="0.1"><span class="unit">%</span></span></div>
+          <input type="range" id="r-mar" min="5" max="35" step="0.1" value="18"></div>
+        <div class="hint">FY26 reported EBITDA was $12.1m on $150.0m total revenue (8.1%). Forecast margins move linearly from that historical reference to your exit assumption; this is not a cost-based operating forecast. Reported EBITDA includes non-recurring effects and is not a normalised earnings estimate.</div>
+        <div class="row" style="margin-top:12px"><div class="top"><label>Target margin achieved at exit</label><span class="num"><input type="number" id="n-ramp" value="80" step="5"><span class="unit">%</span></span></div>
+          <input type="range" id="r-ramp" min="30" max="110" step="5" value="80"></div>
+      </div>
+
+      <div class="panel">
+        <h3 am>Catalysts (optional uplifts)</h3>
+        <label class="cat" id="c-pma"><input type="checkbox" id="k-pma">
+          <span class="t"><b>PMA filed (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
+          <span class="v">+8%/yr on BTM</span></label>
+        <label class="cat" id="c-mtx"><input type="checkbox" id="k-mtx">
+          <span class="t"><b>MTX breakout</b><i>Hypothetical additional adoption beyond the growth rate you entered</i></span>
+          <span class="v">+15%/yr on MTX</span></label>
+        <label class="cat" id="c-fac"><input type="checkbox" id="k-fac">
+          <span class="t"><b>New facility delivers</b><i>Hypothetical efficiency gain; execution and ramp-up costs remain risks</i></span>
+          <span class="v">+3pts margin</span></label>
+      </div>
+
+      <div class="panel">
+        <h3>Valuation</h3>
+        <div class="row"><div class="top"><label>EV / EBITDA multiple</label><span class="num"><input type="number" id="n-mult" value="22" step="1"><span class="unit">×</span></span></div>
+          <input type="range" id="r-mult" min="8" max="40" step="1" value="22"></div>
+        <div class="row"><div class="top"><label>Exit net cash / (debt)</label><span class="num"><input type="number" id="n-cash" value="35" step="1"><span class="unit">$m</span></span></div>
+          <input type="range" id="r-cash" min="-80" max="80" step="1" value="32"></div>
+        <div class="row"><div class="top"><label>Shares on issue</label><span class="num"><input type="number" id="n-shr" value="691" step="1"><span class="unit">m</span></span></div>
+          <input type="range" id="r-shr" min="600" max="850" step="1" value="691"></div>
+        <div class="row"><div class="top"><label>Comparison share price <span class="hint">Only used when “Use a custom comparison price” is enabled above.</span></label><span class="num"><input type="number" id="n-px" value="0.82" step="0.001"><span class="unit">$</span></span></div>
+          <input type="range" id="r-px" min="0.50" max="1.50" step="0.001" value="0.82"></div>
+        <div class="row"><div class="top"><label>Required return p.a.</label><span class="num"><input type="number" id="n-disc" value="12" step="1"><span class="unit">%</span></span></div><input type="range" id="r-disc" min="0" max="30" step="1" value="12"></div>
+        <div class="row"><div class="top"><label>Additional dilution at exit</label><span class="num"><input type="number" id="n-dil" value="0" step="1"><span class="unit">%</span></span></div><input type="range" id="r-dil" min="0" max="100" step="1" value="0"></div>
+        <div class="hint">Exit value uses the forecast year's EBITDA, net cash/debt and diluted shares. Present value discounts that exit equity value; this is not a full discounted cash-flow model. Capital-raise proceeds are not added automatically.</div>
+      </div>
+    </aside>
+
+    <!-- ================= OUTPUTS ================= -->
+    <main>
+      <div class="bigres">
+        <div class="res hl"><div class="l">Present value / share</div><div class="v" id="o-price">—</div><div class="s" id="o-mcap">—</div></div>
+        <div class="res"><div class="l">vs comparison</div><div class="v" id="o-upside">—</div><div class="s">upside / downside</div></div>
+        <div class="res"><div class="l">Revenue FY+<span id="o-yr1">4</span></div><div class="v" id="o-rev">—</div><div class="s" id="o-cagr">—</div></div>
+        <div class="res"><div class="l">EBITDA FY+<span id="o-yr2">4</span></div><div class="v" id="o-ebitda">—</div><div class="s" id="o-emarg">—</div></div>
+      </div>
+
+      <div class="panel"><h3>Exit value and investment hurdle</h3><div id="exit-summary"></div><div class="hint" id="model-warnings"></div></div>
+      <div class="chartbox">
+        <h3>Revenue build by product</h3>
+        <canvas id="cv-rev" height="185"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--btm)"></span>BTM</span>
+          <span><span class="dot" style="background:var(--mtx)"></span>MTX</span>
+          <span><span class="dot" style="background:var(--barda)"></span>Other</span>
+          <span><span class="dot" style="background:#e8eefb"></span>EBITDA (rhs)</span>
+        </div>
+      </div>
+
+      <div class="chartbox">
+        <h3>Present value vs comparison</h3>
+        <canvas id="cv-px" height="80"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3>Forecast table ($m)</h3>
+        <div style="overflow-x:auto"><table id="t-fc"></table></div>
+      </div>
+
+      <div class="panel">
+        <h3>Sensitivity — present value ($) · target margin × exit multiple</h3>
+        <div style="overflow-x:auto"><table id="t-sens" class="sens"></table></div>
+        <div class="hint" style="margin-top:8px">Green = present value above your comparison price, not a buy signal. Margin rows apply your achievement factor, then add any facility uplift. Highlighted cell = your current inputs.</div>
+      </div>
+
+      <div class="xport">
+        <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--acc2);margin-bottom:6px">Export your scenario</h3>
+        <div class="hint">Run your own numbers, then export a clean summary to share — it shows your assumptions, not just the answer, so others can run theirs.</div>
+        <div class="btns">
+          <button id="b-gen">Generate export</button>
+          <button id="b-copy">Copy to clipboard</button>
+          <button id="b-link">Copy scenario link</button>
+          <span class="copied" id="cp-msg">Copied!</span>
+        </div>
+        <textarea id="xp" placeholder="Hit Generate — your scenario summary appears here, ready to paste." spellcheck="false"></textarea>
+      </div>
+
+      <div class="foot">
+        <b>Historical reference:</b> <a href="https://investors.polynovo.com/announcements/VQQqoj-asx-announcement-fy26-full-year-results" target="_blank" rel="noopener">PolyNovo FY26 results, 26 August 2026</a>: total revenue/income $150.0m, commercial sales $138.4m and reported EBITDA $12.1m. <a href="https://announcements.asx.com.au/asxpdf/20260723/pdf/071z88872p8bg2.pdf" target="_blank" rel="noopener">23 July 2026 preliminary trading update</a> reports BTM $125.8m and MTX $12.6m. Historical figures are not refreshed with the quote. FY27 began with a group record sales month of >$13m in July 2026 and a U.S. record month in June, per the <a href="https://stockanalysis.com/quote/asx/PNV/transcripts/560773-h2-2026/" target="_blank" rel="noopener">26 August results call</a> and <a href="https://stockanalysis.com/quote/asx/PNV/transcripts/802724-bell-potter-healthcare-conference/" target="_blank" rel="noopener">18 November Bell Potter conference</a>. July’s record is a monthly datapoint, not an annual growth rate.
+        <b>This is an illustrative scenario tool, not investment advice, consensus or a price target.</b> Verify filings and assumptions yourself. Outcomes depend on execution, clinical/regulatory developments, competition, funding, currency and market valuation. An EBITDA multiple does not capture these risks on its own.
+        <div class="src">Custom-model methodology: historical revenue stays fixed; margins interpolate to the selected exit margin; exit equity = max(0, EBITDA × multiple + assumed exit net cash/debt); diluted shares include the selected increase; present value discounts exit equity per share at your required return. No interim dividends or cash-flow forecast. Inputs and catalysts are illustrative, not probability-weighted or sourced analyst estimates. This four-year present-value calculation is separate from the published 12-month analyst targets. Older scenario links use v03 methodology, with 12% required return and zero additional dilution unless supplied.</div>
+      </div>
+    </main>
+  </div>
+  </details>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var inputs={btmG:14,mtxG:85,oth:0,yrs:4,dec:10,mar:18,ramp:80,mult:22,cash:35,shr:691,px:0.82,disc:12,dil:0};
+var CONSENSUS={mean:1.25,median:1.21,low:0.95,high:1.70,analysts:7,updated:"28 August 2026",source:"Stock Analysis / S&P Global",url:"https://stockanalysis.com/quote/asx/PNV/forecast/"};
+var latestQuote=null, customPrice=false;
+var quickControls=[['btmG','BTM growth','%'],['mtxG','MTX first-year growth','%'],['mar','Target EBITDA margin','%'],['mult','Exit EBITDA multiple','×'],['yrs','Forecast horizon',' yrs'],['disc','Required return','%'],['ramp','Margin achieved at exit','%'],['cash','Exit net cash / debt',' $m']];
+quickControls.forEach(function(c){
+  var source=$('r-'+c[0]);
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<div class="top"><label for="q-'+c[0]+'">'+c[1]+'</label><output id="qv-'+c[0]+'" for="q-'+c[0]+'"></output></div><input type="range" id="q-'+c[0]+'" min="'+source.min+'" max="'+source.max+'" step="'+source.step+'" value="'+source.value+'">';
+  $('play-sliders').appendChild(row);
+  $('q-'+c[0]).addEventListener('input',function(){source.value=this.value;source.dispatchEvent(new Event('input'))});
+});
+function comparisonReady(){return customPrice || latestQuote!==null}
+var cats={pma:false,mtx:false,fac:false};
+var presets={
+  bear:{btmG:10,mtxG:65,oth:0,mar:17,ramp:80,dec:10,mult:20,cash:35,disc:12,dil:0,yrs:4},
+  base:{btmG:14,mtxG:85,oth:0,mar:18,ramp:80,dec:10,mult:22,cash:35,disc:12,dil:0,yrs:4},
+  bull:{btmG:18,mtxG:100,oth:0,mar:20,ramp:80,dec:10,mult:24,cash:35,disc:12,dil:0,yrs:4}
+};
+var BASE={btm:125.8,mtx:12.6};
+var fmt=function(n,d){return "$"+n.toFixed(d==null?2:d)};
+var fmtM=function(n){return "$"+n.toFixed(1)+"m"};
+
+/* read sliders */
+var limits={btmG:[-90,100],mtxG:[-90,200],oth:[0,1000],yrs:[1,10],dec:[0,100],mar:[0,80],ramp:[0,150],mult:[0,100],cash:[-10000,10000],shr:[1,100000],px:[0.001,1000],disc:[0,50],dil:[0,300]};
+function read(){
+  for(var k in inputs){
+    var n=$("n-"+k), bounds=limits[k];
+    if(n){var value=Number(n.value);if(String(n.value).trim()!=="" && Number.isFinite(value)) inputs[k]=Math.min(bounds[1],Math.max(bounds[0],value));}
+    if(k==="yrs") inputs[k]=Math.round(inputs[k]);
+    if(n){n.min=bounds[0];n.max=bounds[1];n.setCustomValidity(String(n.value).trim()==="" || !Number.isFinite(Number(n.value)) || Number(n.value)!==inputs[k] ? "Enter a value from "+bounds[0]+" to "+bounds[1]+(k==="yrs"?" (whole years)":"") : "");}
+  }
+  cats.pma=$("k-pma").checked; cats.mtx=$("k-mtx").checked; cats.fac=$("k-fac").checked;
+}
+/* model: yearly build */
+function calc(){
+  var yrs=Math.round(inputs.yrs), b=BASE.btm, m=BASE.mtx;
+  var gB=(inputs.btmG+(cats.pma?8:0))/100;
+  var gM=(inputs.mtxG+(cats.mtx?15:0))/100;
+  var dec=inputs.dec/100;
+  var rows=[], i;
+  for(i=1;i<=yrs;i++){
+    b*=1+gB; m*=1+gM;
+    gB*=1-dec; gM*=1-dec;
+    var tot=b+m+inputs.oth;
+    var terminalMargin=inputs.mar/100*(inputs.ramp/100)+(cats.fac?0.03:0);
+    var eMargin=(12.1/150)+(terminalMargin-12.1/150)*(i/yrs);
+    rows.push({yr:i,btm:b,mtx:m,oth:inputs.oth,tot:tot,eb:tot*eMargin,marg:eMargin});
+  }
+  var last=rows[rows.length-1];
+  var ev=last.eb*inputs.mult;
+  var eq=Math.max(0,ev+inputs.cash);
+  var exitShares=inputs.shr*(1+inputs.dil/100);
+  var exitPx=eq/exitShares;
+  var px=exitPx/Math.pow(1+inputs.disc/100,yrs);
+  var annualReturn=Math.pow(exitPx/inputs.px,1/yrs)-1;
+  return {rows:rows,last:last,ev:ev,eq:eq,px:px,exitPx:exitPx,exitShares:exitShares,annualReturn:annualReturn};
+}
+/* canvas helpers */
+function prep(cv){
+  var dpr=window.devicePixelRatio||1;
+  if(!cv.dataset.h) cv.dataset.h=cv.height;
+  var w=cv.clientWidth||cv.parentNode.clientWidth-32, h=parseInt(cv.dataset.h,10);
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+"px";
+  var c=cv.getContext("2d"); c.scale(dpr,dpr); c.clearRect(0,0,w,h); return {c:c,w:w,h:h};
+}
+function line(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w||1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+
+function drawRev(rows){
+  var cv=$("cv-rev"), p=prep(cv), c=p.c, W=p.w, H=p.h;
+  var padL=44,padR=44,padT=14,padB=26, pw=W-padL-padR, ph=H-padT-padB;
+  var maxT=0,maxE=0,i;
+  for(i=0;i<rows.length;i++){maxT=Math.max(maxT,rows[i].tot);maxE=Math.max(maxE,rows[i].eb);}
+  maxT=Math.max(1,maxT*1.12); maxE=Math.max(1,maxE*1.15);
+  var n=rows.length, bw=Math.min(46, pw/n*0.55);
+  /* grid */
+  c.font="10px sans-serif"; c.fillStyle=mutC(); c.textAlign="right";
+  for(i=0;i<=4;i++){var gy=padT+ph-(ph*i/4); line(c,padL,gy,W-padR,gy,gridC());
+    c.fillText(Math.round(maxT*i/4),padL-6,gy+3);}
+  /* right axis */
+  c.textAlign="left";
+  for(i=0;i<=4;i++){var gy2=padT+ph-(ph*i/4); c.fillText(Math.round(maxE*i/4),W-padR+6,gy2+3);}
+  var epts=[];
+  for(i=0;i<n;i++){
+    var r=rows[i], cx=padL+pw*(i+0.5)/n, x=cx-bw/2;
+    var hb=r.btm/maxT*ph, hm=r.mtx/maxT*ph, ho=r.oth/maxT*ph;
+    var y0=padT+ph;
+    c.fillStyle="#3b82f6"; c.fillRect(x,y0-hb,bw,hb);
+    c.fillStyle="#22d3ee"; c.fillRect(x,y0-hb-hm,bw,hm);
+    c.fillStyle="#8b5cf6"; c.fillRect(x,y0-hb-hm-ho,bw,ho);
+    c.fillStyle=mutC(); c.textAlign="center";
+    c.fillText("FY+"+r.yr,cx,padT+ph+15);
+    epts.push([cx,padT+ph-(r.eb/maxE)*ph]);
+  }
+  /* EBITDA line */
+  c.strokeStyle=inkC(); c.lineWidth=2; c.beginPath();
+  for(i=0;i<epts.length;i++){i?c.lineTo(epts[i][0],epts[i][1]):c.moveTo(epts[i][0],epts[i][1]);}
+  c.stroke();
+  for(i=0;i<epts.length;i++){c.fillStyle=inkC();c.beginPath();c.arc(epts[i][0],epts[i][1],3,0,7);c.fill();}
+}
+function drawPx(px){
+  var cv=$("cv-px"), p=prep(cv), c=p.c, W=p.w, H=p.h;
+  var padL=50,padR=20,padT=16,padB=24, pw=W-padL-padR, ph=H-padT-padB;
+  var lo=0, hi=Math.max(px,inputs.px)*1.25;
+  /* price-to-y */
+  var Y=function(v){return padT+ph-(v-lo)/(hi-lo)*ph};
+  /* bar from 0 to implied */
+  var x0=padL, x1=W-padR, bx=x0+40, bw2=pw-80;
+  var yP=Y(px), yT=Y(inputs.px);
+  var g=c.createLinearGradient(bx,0,bx+bw2,0);
+  g.addColorStop(0,"#3b82f6"); g.addColorStop(1,"#22d3ee");
+  c.fillStyle=gridC(); c.fillRect(bx,padT+ph-16,bw2,16);
+  c.fillStyle=g; c.fillRect(bx,padT+ph-16,Math.min(bw2,bw2*px/hi),16);
+  /* today marker */
+  var tx=bx+bw2*inputs.px/hi;
+  line(c,tx,padT+ph-24,tx,padT+ph+6,"#fbbf24",2);
+  c.fillStyle="#fbbf24"; c.font="11px sans-serif"; c.textAlign="center";
+  c.fillText("comparison "+fmt(inputs.px,3),tx,padT+ph+19);
+  c.fillStyle="#22d3ee"; c.textAlign="right";
+  c.fillText(fmt(px),bx+Math.min(bw2,bw2*px/hi)-4,padT+ph-4-16+11>padT+ph-9?padT+ph-9:padT+ph-9);
+}
+function inkC(){return document.body.classList.contains("light")?"#1b2b4d":"#e8eefb"}
+function gridC(){return document.body.classList.contains("light")?"rgba(150,168,200,.55)":"rgba(34,48,79,.6)"}
+function mutC(){return document.body.classList.contains("light")?"#5a6b8c":"#8fa1c2"}
+function setTheme(t){
+  document.body.classList.toggle("light",t==="light");
+  $("tg-dark").classList.toggle("on",t!=="light");
+  $("tg-light").classList.toggle("on",t==="light");
+  try{localStorage.setItem("pnv-theme",t)}catch(e){}
+  if(typeof render==="function")render();
+}
+$("tg-dark").onclick=function(){setTheme("dark")};
+$("tg-light").onclick=function(){setTheme("light")};
+(function(){var t="dark";try{t=localStorage.getItem("pnv-theme")||"dark"}catch(e){}
+  document.body.classList.toggle("light",t==="light");
+  $("tg-dark").classList.toggle("on",t!=="light");
+  $("tg-light").classList.toggle("on",t==="light");})();
+
+function render(){
+  read();
+  var scenarioName="Custom";
+  Object.keys(presets).forEach(function(name){
+    var p=presets[name], matches=!cats.pma&&!cats.mtx&&!cats.fac&&Object.keys(p).every(function(k){return Math.abs(inputs[k]-p[k])<1e-9});
+    $("b-"+name).classList.toggle("on",matches);
+    if(matches) scenarioName={bear:"Lower",base:"Reference",bull:"Higher"}[name];
+  });
+  $("hs-scenario").textContent=scenarioName+" · illustrative";
+  $("hs-year").textContent=inputs.yrs;
+  var r=calc(), rows=r.rows, last=r.last;
+  var up=(r.px/inputs.px-1)*100;
+  quickControls.forEach(function(c){var q=$('q-'+c[0]),n=inputs[c[0]];q.min=Math.min(Number(q.min),n);q.max=Math.max(Number(q.max),n);q.value=n;$('qv-'+c[0]).textContent=n+c[2]});
+  $('play-value').textContent=fmt(r.px);
+  $('play-gap').textContent=comparisonReady()?(up>=0?'+':'')+up.toFixed(0)+'% vs '+(customPrice?'custom price ':'latest quote ')+fmt(inputs.px,3):'Latest quote unavailable or loading';
+  $('play-assumptions').textContent='Growth tapers '+inputs.dec+'%/yr · '+inputs.ramp+'% of target margin achieved · exit net cash/debt '+fmtM(inputs.cash)+' · dilution '+inputs.dil+'%. Detailed assumptions and risks below.';
+  $("hs-price").textContent=fmt(r.px);
+  $("hs-discount").textContent=fmt(r.exitPx)+" exit value in "+rows.length+" years, discounted at "+inputs.disc+"% p.a.—not the market price.";
+  $("hs-updown").innerHTML='<span class="'+(up>=0?"up":"dn")+'">'+(up>=0?"+":"")+up.toFixed(0)+"% vs comparison</span>";
+  $("hs-today").textContent=fmt(inputs.px,3);
+  $("hs-mcap").textContent="mkt cap "+fmtM(inputs.px*inputs.shr);
+  $("hs-rev").textContent=fmtM(last.tot);
+  $("hs-ebitda").textContent="EBITDA "+fmtM(last.eb);
+  $("hs-mult").textContent=inputs.mult+"×";
+  $("o-price").textContent=fmt(r.px);
+  $("o-mcap").textContent="Exit equity "+fmtM(r.eq)+" discounted "+inputs.disc+"% p.a.";
+  if(Number.isFinite(r.annualReturn)) $("exit-summary").textContent="FY+"+rows.length+" exit value "+fmt(r.exitPx)+"/share · annualised price return "+(r.annualReturn*100).toFixed(1)+"% p.a. · "+r.exitShares.toFixed(1)+"m diluted shares · exit EV "+fmtM(r.ev)+" · exit net cash/(debt) "+fmtM(inputs.cash)+".";
+  else $("exit-summary").textContent="FY+"+rows.length+" exit value "+fmt(r.exitPx)+"/share · market comparison unavailable · exit EV "+fmtM(r.ev)+" · exit net cash/(debt) "+fmtM(inputs.cash)+".";
+  var warnings=["Not a price target. No dividends, tax, transaction costs or interim cash distributions are modelled. Net cash/debt at exit is an independent assumption: capex, working capital, operating cash flow and financing are not forecast."];
+  if(cats.pma||cats.mtx||cats.fac) warnings.push("Catalyst uplifts are illustrative and unweighted: avoid double-counting them in your growth or margin assumptions.");
+  if(inputs.dil===0) warnings.push("Zero additional dilution assumes no net increase in shares; check options, employee awards and funding needs.");
+  if(r.ev+inputs.cash<=0) warnings.push("Equity is floored at zero: these assumptions do not cover net debt.");
+  if(document.querySelector('input:invalid')) warnings.push("Some inputs are blank or outside permitted ranges; calculations use bounded or last valid values. Correct highlighted fields.");
+  $("model-warnings").textContent=warnings.join(" ");
+  var ou=$("o-upside"); ou.textContent=(up>=0?"+":"")+up.toFixed(0)+"%"; ou.className="v "+(up>=0?"g":"r");
+  $("o-rev").textContent=fmtM(last.tot);
+  $("o-cagr").textContent="CAGR "+(((last.tot/150)**(1/rows.length)-1)*100).toFixed(1)+"%";
+  $("o-ebitda").textContent=fmtM(last.eb);
+  $("o-emarg").textContent=(last.marg*100).toFixed(1)+"% margin";
+  $("o-yr1").textContent=rows.length; $("o-yr2").textContent=rows.length;
+  if($("custom-model").open){drawRev(rows); drawPx(r.px);}
+  /* forecast table */
+  var h="<tr><th>$m</th><th>FY26</th>";
+  rows.forEach(function(rw){h+="<th>FY+"+rw.yr+"</th>"}); h+="</tr>";
+  var line=function(nm,cur,fn){h+="<tr><td>"+nm+"</td><td>"+cur.toFixed(1)+"</td>";
+    rows.forEach(function(rw){h+="<td>"+fn(rw).toFixed(1)+"</td>"}); h+="</tr>"};
+  line("BTM",BASE.btm,function(rw){return rw.btm});
+  line("MTX",BASE.mtx,function(rw){return rw.mtx});
+  line("Other income / revenue",11.6,function(rw){return rw.oth});
+  h+="<tr class='tot'><td>Revenue</td><td>"+(150).toFixed(1)+"</td>";
+  rows.forEach(function(rw){h+="<td>"+rw.tot.toFixed(1)+"</td>"}); h+="</tr>";
+  h+="<tr><td>EBITDA</td><td>12.1</td>";
+  rows.forEach(function(rw){h+="<td>"+rw.eb.toFixed(1)+"</td>"}); h+="</tr>";
+  h+="<tr><td>Margin</td><td>8.1%</td>";
+  rows.forEach(function(rw){h+="<td>"+(rw.marg*100).toFixed(1)+"%</td>"}); h+="</tr>";
+  $("t-fc").innerHTML=h;
+  /* sensitivity */
+  var mults=Array.from(new Set([12,16,20,24,28,34,inputs.mult])).sort(function(a,b){return a-b}), mars=Array.from(new Set([8,12,16,20,24,28,inputs.mar])).sort(function(a,b){return a-b});
+  var s="<tr><th>Margin \\ Mult</th>";
+  mults.forEach(function(m){s+="<th>"+m+"×</th>"}); s+="</tr>";
+  var saved={mar:inputs.mar,mult:inputs.mult};
+  mars.forEach(function(mv){
+    s+="<tr><td>"+mv+"%</td>";
+    mults.forEach(function(mu){
+      inputs.mar=mv; inputs.mult=mu;
+      var pr=calc().px, cls=pr>=inputs.px?"g":"r";
+      var me=(mv===Math.round(saved.mar)||mv===saved.mar)&&mu===saved.mult?" me":"";
+      s+="<td class='"+cls+me+"'>"+pr.toFixed(2)+"</td>";
+    });
+    s+="</tr>";
+  });
+  inputs.mar=saved.mar; inputs.mult=saved.mult;
+  $("t-sens").innerHTML=s;
+  if(!comparisonReady()){
+    $('hs-today').textContent='Unavailable';$('hs-mcap').textContent='Waiting for a verified quote';
+    $('hs-updown').textContent='Market comparison unavailable';$('o-upside').textContent='—';
+    $('exit-summary').textContent='FY+'+rows.length+' exit value '+fmt(r.exitPx)+'/share · annualised return unavailable without a comparison price.';
+    $('t-sens').querySelectorAll('td').forEach(function(td){td.classList.remove('g','r')});
+    $('cv-px').hidden=true;
+  } else {
+    $('cv-px').hidden=false;
+  }
+}
+/* wiring: slider<->number sync */
+function bind(k){
+  var r=$("r-"+k), n=$("n-"+k);
+  if(!r||!n) return;
+  var paint=function(){var p=(r.value-r.min)/(r.max-r.min)*100;
+    r.style.background="linear-gradient(90deg,var(--acc) "+p+"%,var(--line) "+p+"%)"};
+  r.addEventListener("input",function(){n.value=r.value;paint();render()});
+  n.addEventListener("input",function(){r.value=n.value;paint();render()});
+  paint();
+}
+for(var k in inputs) bind(k);
+["pma","mtx","fac"].forEach(function(k){
+  $("k-"+k).addEventListener("change",function(){
+    $("c-"+k).classList.toggle("on",$("k-"+k).checked); render();
+  });
+});
+function preset(p,btn){
+  ["pma","mtx","fac"].forEach(function(k){cats[k]=false;$("k-"+k).checked=false;$("c-"+k).classList.remove("on")});
+  for(var k in p){ if($("n-"+k)){$("n-"+k).value=p[k]; $("r-"+k).value=p[k];} }
+  document.querySelectorAll(".scen button").forEach(function(b){b.classList.remove("on")});
+  btn.classList.add("on");
+  for(var k2 in inputs){var r=$("r-"+k2);if(r){var pc=(r.value-r.min)/(r.max-r.min)*100;
+    r.style.background="linear-gradient(90deg,var(--acc) "+pc+"%,var(--line) "+pc+"%)"}}
+  render();
+}
+$("b-bear").addEventListener("click",function(){preset(presets.bear,this)});
+$("b-base").addEventListener("click",function(){preset(presets.base,this)});
+$("b-bull").addEventListener("click",function(){preset(presets.bull,this)});
+var rT; window.addEventListener("resize",function(){clearTimeout(rT);rT=setTimeout(render,150)});
+
+/* ---- scenario link (state in URL hash) ---- */
+function scenarioHash(){
+  read();
+  var p=[];
+  for(var k in inputs) if(k!=="px" || customPrice) p.push(k+"="+inputs[k]);
+  if(customPrice) p.push('customPrice=1');
+  ["pma","mtx","fac"].forEach(function(k){if(cats[k])p.push("k_"+k+"=1")});
+  return "#"+p.join("&");
+}
+function applyHash(){
+  var h=location.hash; if(h.length<2) return;
+  var q={}; h.slice(1).split("&").forEach(function(kv){
+    var p=kv.split("="); if(p.length===2) q[p[0]]=p[1];
+  });
+  var any=false;
+  for(var k in inputs){
+    if((k!=="px" || q.customPrice==="1")&&q[k]!==undefined&&Number.isFinite(Number(q[k]))){
+      inputs[k]=Math.min(limits[k][1],Math.max(limits[k][0],Number(q[k])));
+      if(k==="yrs") inputs[k]=Math.round(inputs[k]);
+      if($("n-"+k)){$("n-"+k).value=inputs[k]; $("r-"+k).value=inputs[k];}
+      any=true;
+    }
+  }
+  ["pma","mtx","fac"].forEach(function(k){
+    if(q["k_"+k]==="1"){cats[k]=true;$("k-"+k).checked=true;$("c-"+k).classList.add("on");any=true;}
+  });
+  if(any){document.querySelectorAll(".scen button").forEach(function(b){b.classList.remove("on")});
+    for(var k2 in inputs){var r=$("r-"+k2);if(r){var pc=(r.value-r.min)/(r.max-r.min)*100;
+      r.style.background="linear-gradient(90deg,var(--acc) "+pc+"%,var(--line) "+pc+"%)"}}}
+}
+function scenURL(){return "https://investorintelligence.github.io/pnv-calc/"+scenarioHash()}
+
+/* ---- export ---- */
+function catList(){var a=[];if(cats.pma)a.push("PMA filed — approval");if(cats.mtx)a.push("MTX breakout");if(cats.fac)a.push("new facility");return a.length?a.join(", "):"none"}
+function genExport(){
+  read(); var r=calc(), last=r.last, up=(r.px/inputs.px-1)*100;
+  var gB=(inputs.btmG+(cats.pma?8:0)), gM=(inputs.mtxG+(cats.mtx?15:0));
+  var t="PNV scenario model v04 — my assumptions (not advice)\n";
+  t+="----------------------------------------------\n";
+  t+="CUSTOM MODEL: the following inputs and outputs are illustrative and are not analyst consensus.\n";
+  t+="SEPARATE ANALYST BENCHMARK: "+fmt(CONSENSUS.mean)+" average 12-month target, "+CONSENSUS.analysts+" analysts; updated "+CONSENSUS.updated+"; "+CONSENSUS.source+" — "+CONSENSUS.url+"\n";
+  t+="REVENUE BUILD (FY26 base: BTM $125.8m, MTX $12.6m)\n";
+  t+="  BTM growth "+gB+"%/yr | MTX "+gM+"%/yr | other $"+inputs.oth+"m flat\n";
+  t+="  "+inputs.yrs+"yr horizon, growth decay "+inputs.dec+"%/yr\n";
+  t+="CATALYSTS: "+catList()+"\n";
+  t+="PROFITABILITY: "+inputs.mar+"% target × "+inputs.ramp+"% achievement"+(cats.fac?" + 3 percentage-point facility uplift":"")+" = "+(last.marg*100).toFixed(2)+"% exit EBITDA margin\n";
+  t+="EXIT VALUATION: (EBITDA × "+inputs.mult+" + $"+inputs.cash+"m exit net cash/debt) / "+r.exitShares.toFixed(1)+"m diluted shares\n";
+  t+="----------------------------------------------\n";
+  t+="=> FY+"+inputs.yrs+" revenue "+fmtM(last.tot)+", EBITDA "+fmtM(last.eb)+" ("+(last.marg*100).toFixed(1)+"%)\n";
+  t+="=> EXIT VALUE "+fmt(r.exitPx)+" on "+r.exitShares.toFixed(1)+"m diluted shares (+"+inputs.dil+"%)\n";
+  t+="=> PRESENT VALUE "+fmt(r.px)+" at "+inputs.disc+"% required return vs comparison "+fmt(inputs.px,3)+" = "+(up>=0?"+":"")+up.toFixed(0)+"%\n";
+  t+="=> Annualised price return to exit: "+(r.annualReturn*100).toFixed(1)+"% (no dividends)\n";
+  t+="QUOTE: "+$("market-price").textContent+" | "+$("market-detail").textContent+"\n";
+  t+="LIMITS: exit cash is assumed, not forecast; no interim cash flows, taxes or costs; catalysts are hypothetical and unweighted.\n";
+  t+="----------------------------------------------\n";
+  t+="MY SCENARIO (click to load these exact settings):\n";
+  t+=scenURL()+"\n";
+  t+="Or run your own from scratch:\n";
+  t+="https://investorintelligence.github.io/pnv-calc/\n";
+  t+="(Illustrative community model on FY26 actuals. DYOR.)";
+  $("xp").value=t;
+}
+$("b-gen").addEventListener("click",genExport);
+var doCopy=function(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(txt)}
+  $("xp").value=txt; $("xp").select(); document.execCommand("copy"); return Promise.resolve();
+};
+var flash=function(){$("cp-msg").style.opacity=1; setTimeout(function(){$("cp-msg").style.opacity=0},1600)};
+$("b-copy").addEventListener("click",function(){
+  genExport();
+  doCopy($("xp").value).then(flash);
+});
+$("b-link").addEventListener("click",function(){
+  doCopy(scenURL()).then(flash);
+});
+/* ---- screenshot ---- */
+function snapShot(done){
+  var el=document.body;
+  var btns=[$("b-snap"),$("b-snapdl")];
+  btns.forEach(function(b){b.disabled=true});
+  var wr=document.querySelector(".hero .wrap")||document.querySelector(".wrap");
+  var r=wr.getBoundingClientRect();
+  var btnrow=$("b-snap").parentNode; btnrow.style.display="none";
+  html2canvas(el,{backgroundColor:"#0b1220",scale:1.75,
+    x:r.left+window.scrollX-8, width:r.width+16}).then(function(cv){
+    btnrow.style.display=""; done(cv);
+  }).catch(function(e){btnrow.style.display="";
+    var m=$("snap-msg");m.textContent="Capture failed: "+(e&&e.message?e.message:"?");m.style.opacity=1;
+    setTimeout(function(){m.style.opacity=0},4000);
+    done(null)})
+  .finally(function(){btns.forEach(function(b){b.disabled=false})});
+}
+var isFF=/Firefox\//.test(navigator.userAgent);
+$("b-snap").addEventListener("click",function(){
+  var finish=function(msg){var m=$("snap-msg");m.textContent=msg;m.style.opacity=1;
+    setTimeout(function(){m.style.opacity=0},3500)};
+  /* browsers that can't write images to clipboard -> straight to download */
+  if(isFF||!(navigator.clipboard&&window.ClipboardItem)){
+    snapShot(function(cv){if(!cv)return;dl(cv);finish("Image clipboard not supported here — downloaded instead")});return;}
+  /* start the write NOW while user-activation is fresh; the blob arrives when render finishes */
+  var res_,rej_;
+  var blobP=new Promise(function(res,rej){res_=res;rej_=rej});
+  var writeP;
+  try{writeP=navigator.clipboard.write([new ClipboardItem({"image/png":blobP})]);}
+  catch(e){snapShot(function(cv){if(cv)dl(cv)});finish("Blocked by browser — downloaded instead");return;}
+  writeP.then(function(){finish("Copied to clipboard!")})
+        .catch(function(e){snapShot(function(cv){if(cv)dl(cv)});finish("Blocked ("+(e&&e.name?e.name:"?")+") — downloaded instead")});
+  snapShot(function(cv){
+    if(!cv){rej_(new Error("capture failed"));return;}
+    cv.toBlob(function(b){res_(b)},"image/png");
+  });
+});
+$("b-snapdl").addEventListener("click",function(){
+  snapShot(function(cv){ if(cv) dl(cv); });
+});
+$("b-slink").addEventListener("click",function(){
+  var finish=function(msg){var m=$("snap-msg");m.textContent=msg;m.style.opacity=1;
+    setTimeout(function(){m.style.opacity=0},2200)};
+  var custom=$("custom-model").open;
+  var link=custom?scenURL():"https://investorintelligence.github.io/pnv-calc/";
+  doCopy(link).then(function(){finish(custom?"Custom scenario link copied!":"Consensus page link copied!")});
+});
+function dl(cv){
+  var a=document.createElement("a");
+  a.download="pnv-scenario.png"; a.href=cv.toDataURL("image/png"); a.click();
+}
+applyHash();
+var initialParams=new URLSearchParams(location.hash.slice(1));
+$("custom-model").open=Object.keys(inputs).some(function(k){return initialParams.has(k)})||["pma","mtx","fac"].some(function(k){return initialParams.has("k_"+k)});
+$("custom-model").addEventListener("toggle",function(){
+  $("b-slink").textContent=this.open?"Copy custom scenario link":"Copy page link";
+  if(this.open) render();
+});
+render();
+customPrice=initialParams.get('customPrice')==='1' && initialParams.has('px');
+$('custom-price').checked=customPrice;
+function syncComparison(){
+  $('n-px').disabled=$('r-px').disabled=!customPrice;
+  if(!customPrice && latestQuote!==null){
+    var range=$('r-px');range.min=Math.min(Number(range.min),latestQuote);range.max=Math.max(Number(range.max),latestQuote);
+    $('n-px').value=range.value=latestQuote;
+  }
+  var text=customPrice?'Using your custom comparison price. Edit it in the detailed model below.':latestQuote!==null?'Using the latest available share price: '+fmt(latestQuote,3)+'. May be delayed.':'Latest quote unavailable or loading. No market comparison is calculated; you can enable a custom price.';
+  $('comparison-status').textContent=$('market-use').textContent=text;
+  render();
+}
+$('custom-price').addEventListener('change',function(){customPrice=this.checked;if(customPrice)$('custom-model').open=true;syncComparison()});
+syncComparison();
+function showMarketChange(q){
+  var el=$("market-change");
+  if(!Number.isFinite(q.change) || !Number.isFinite(q.changePercent)){
+    el.className="market-change neutral";
+    el.textContent="Change unavailable";
+    return;
+  }
+  var direction=q.change>0?"positive":q.change<0?"negative":"neutral";
+  var arrow=q.change>0?"▲":q.change<0?"▼":"—";
+  var sign=q.change>0?"+":q.change<0?"−":"";
+  el.className="market-change "+direction;
+  el.textContent=arrow+" "+sign+(Math.abs(q.change)*100).toFixed(2)+"c ("+(q.changePercent>0?"+":q.changePercent<0?"−":"")+Math.abs(q.changePercent).toFixed(2)+"%)";
+}
+function updateConsensusComparison(price){
+  var el=$("consensus-upside");
+  if(!Number.isFinite(price)||price<=0){
+    el.textContent="Market quote unavailable; target gap not calculated";
+    el.className="s";
+    return;
+  }
+  var gap=(CONSENSUS.mean/price-1)*100;
+  el.textContent=(gap>=0?"+":"")+gap.toFixed(1)+"% target gap vs latest market quote";
+  el.className="s "+(gap>=0?"up":"dn");
+}
+function consensusSummary(){
+  return "PNV analyst consensus snapshot — not investment advice\n"+
+    "Average 12-month target: A$"+CONSENSUS.mean.toFixed(2)+"\n"+
+    "Median: A$"+CONSENSUS.median.toFixed(2)+" | Range: A$"+CONSENSUS.low.toFixed(2)+"–A$"+CONSENSUS.high.toFixed(2)+"\n"+
+    CONSENSUS.analysts+" analysts | Source: "+CONSENSUS.source+"\n"+
+    "Target update: "+CONSENSUS.updated+" | "+CONSENSUS.url+"\n"+
+    "Latest quote: "+$("market-price").textContent+" | "+$("market-change").textContent+"\n"+
+    $("market-detail").textContent+"\n"+$("consensus-upside").textContent+"\n"+
+    "Dated target snapshot, not a live consensus feed. The source's 12-month horizon does not restart on retrieval. Targets are estimates, not guarantees; gap excludes dividends and costs.\n"+
+    "Custom modelling inputs are separate and do not generate this benchmark.\n"+
+    "https://investorintelligence.github.io/pnv-calc/";
+}
+$("b-consensus-copy").addEventListener("click",async function(){
+  var text=consensusSummary();
+  try {
+    await navigator.clipboard.writeText(text);
+    $("consensus-text").hidden=true;
+    $("consensus-copy-status").textContent="Consensus summary copied";
+  } catch(e){
+    $("consensus-text").value=text;
+    $("consensus-text").hidden=false;
+    $("consensus-text").select();
+    $("consensus-copy-status").textContent="Select and copy the summary below";
+  }
+});
+async function loadMarketQuote(){
+  var controller = new AbortController();
+  var timer = setTimeout(function(){controller.abort()}, 15000);
+  try {
+    var response = await fetch("https://pnv-quote.market-quote-relay.workers.dev/", {signal:controller.signal});
+    if(!response.ok) throw new Error("Quote unavailable");
+    var q = await response.json();
+    var retrieved = new Date(q.retrievedAt);
+    if(q.symbol !== "PNV" || q.currency !== "AUD" || !Number.isFinite(q.price) || q.price <= 0 || !Number.isFinite(retrieved.getTime()) || Date.now()-retrieved.getTime()>15*60*1000 || retrieved.getTime()-Date.now()>60000) throw new Error("Invalid or stale quote");
+    $("market-price").textContent = "A$"+q.price.toFixed(3);
+    showMarketChange(q);
+    latestQuote=q.price;
+    updateConsensusComparison(q.price);
+    syncComparison();
+    $("market-detail").textContent = "Source: ASX / Markit Digital · Retrieved "+new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"}).format(retrieved)+" · May be delayed; trade time not supplied.";
+  } catch(e){
+    latestQuote=null;
+    $("market-price").textContent = "Quote unavailable";
+    showMarketChange({});
+    updateConsensusComparison(null);
+    $("market-detail").textContent = "Could not retrieve a fresh quote. No live market price is being claimed.";
+    syncComparison();
+  } finally { clearTimeout(timer); }
+}
+loadMarketQuote();
+setInterval(loadMarketQuote, 5*60*1000);
+})();
+</script>
+</body>
+</html>
