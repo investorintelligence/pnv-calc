@@ -667,7 +667,6 @@ for(var k in inputs) bind(k);
   $("q-"+k).addEventListener("change",function(){
     $("k-"+k).checked=this.checked;$("c-"+k).classList.toggle("on",this.checked);cats[k]=this.checked;render();
   });
-  });
 });
 function preset(p,btn){
   ["pma","mtx","fac"].forEach(function(k){cats[k]=false;$("k-"+k).checked=false;$("c-"+k).classList.remove("on")});
