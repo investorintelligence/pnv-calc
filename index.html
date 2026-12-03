@@ -863,7 +863,7 @@ async function loadMarketQuote(){
   var controller = new AbortController();
   var timer = setTimeout(function(){controller.abort()}, 15000);
   try {
-    var response = await fetch("https://financialmodeller.com.au/pnv-quote.php", {signal:controller.signal});
+    var response = await fetch("https://pnv-quote.market-quote-relay.workers.dev/", {signal:controller.signal});
     if(!response.ok) throw new Error("Quote unavailable");
     var q = await response.json();
     var retrieved = new Date(q.retrievedAt);
