@@ -256,6 +256,17 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
       <p class="sub">Move the sliders. See the impact. Your model—not analyst consensus.</p>
       <div class="play-result" aria-live="polite"><span>Modelled value today <strong id="play-value">—</strong></span><span id="play-gap">Fetching latest share price…</span></div>
       <div class="play-grid" id="play-sliders"></div>
+      <div class="play-cats">
+        <label class="cat" id="qc-pma"><input type="checkbox" id="q-pma">
+          <span class="t"><b>PMA filed (BTM full-thickness burns)</b><i>PMA submitted 23 Nov 2026; hypothetical approval benefit — FDA decision, label and reimbursement are uncertain</i></span>
+          <span class="v">+8%/yr on BTM</span></label>
+        <label class="cat" id="qc-mtx"><input type="checkbox" id="q-mtx">
+          <span class="t"><b>MTX breakout</b><i>Hypothetical additional adoption beyond the growth rate you entered</i></span>
+          <span class="v">+15%/yr on MTX</span></label>
+        <label class="cat" id="qc-fac"><input type="checkbox" id="q-fac">
+          <span class="t"><b>New facility delivers</b><i>Hypothetical efficiency gain; execution and ramp-up costs remain risks</i></span>
+          <span class="v">+3pts margin</span></label>
+      </div>
       <div class="play-foot">
         <label><input type="checkbox" id="custom-price"> Use a custom comparison price</label>
         <p><span id="play-assumptions">Growth tapers each year. Value is discounted; all detailed assumptions below still apply.</span> · <span id="comparison-status" role="status">Fetching latest available share price…</span></p>
@@ -557,6 +568,7 @@ function render(){
     $("b-"+name).classList.toggle("on",matches);
     if(matches) scenarioName={bear:"Lower",base:"Reference",bull:"Higher"}[name];
   });
+  ["pma","mtx","fac"].forEach(function(k){var q=$("q-"+k);if(q){q.checked=cats[k];$("qc-"+k).classList.toggle("on",cats[k])}});
   $("hs-scenario").textContent=scenarioName+" · illustrative";
   $("hs-year").textContent=inputs.yrs;
   var r=calc(), rows=r.rows, last=r.last;
@@ -646,6 +658,10 @@ for(var k in inputs) bind(k);
 ["pma","mtx","fac"].forEach(function(k){
   $("k-"+k).addEventListener("change",function(){
     $("c-"+k).classList.toggle("on",$("k-"+k).checked); render();
+  });
+  $("q-"+k).addEventListener("change",function(){
+    $("k-"+k).checked=this.checked;$("c-"+k).classList.toggle("on",this.checked);cats[k]=this.checked;render();
+  });
   });
 });
 function preset(p,btn){
