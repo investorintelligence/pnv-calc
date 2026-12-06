@@ -277,6 +277,9 @@ body.light .play-grid .row.solving label,body.light .play-grid .row.solving outp
 .g-you.halo::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--good);animation:haloRing .85s ease-out 2;pointer-events:none}
 .play-grid .row.halo,.play-solve.halo{animation:haloBox .85s ease-out 2}
 @media(prefers-reduced-motion:reduce){.g-you.halo::after,.play-grid .row.halo,.play-solve.halo{animation:none}}
+@keyframes haloBtn{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%,100%{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+.play-solve button{animation:haloBtn 1.8s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.play-solve button{animation:none}}
 .qwrap{position:relative}
 .qtick{position:absolute;top:1px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--mut);pointer-events:none}
 .play-solve{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;padding:9px 12px;border:1px solid rgba(52,211,153,.55);border-radius:9px;background:rgba(52,211,153,.12);box-shadow:0 0 18px rgba(52,211,153,.12);font-size:12.5px;color:var(--mut)}
