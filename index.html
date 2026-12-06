@@ -234,7 +234,10 @@ body.light .hstat.modelled-stat{background:#fff6f2;border-color:rgba(235,116,79,
 .play-foot input[type=checkbox]{accent-color:var(--acc2);width:15px;height:15px}
 .play-foot p{flex-basis:100%;font-size:11px;color:var(--dim);margin:0}
 @media(max-width:600px){.play-grid{grid-template-columns:1fr}.play{padding:14px 14px 12px}}
-.gauge{position:relative;margin:30px 4px 30px}
+.gauge{position:relative;margin:18px 4px 18px;padding:12px 0;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.gauge.drag .g-you{transition:none;box-shadow:0 0 0 6px rgba(34,211,238,.3),0 0 22px rgba(34,211,238,.95)}
+.g-hint{font-size:11.5px;color:var(--mut);margin:0 0 3px}
+.g-hint b{color:var(--acc2)}
 .g-track{position:relative;height:10px;border-radius:5px;background:var(--line)}
 .g-band{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,rgba(235,116,79,.45),rgba(235,116,79,.8))}
 .g-mean{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#eb744f}
@@ -332,7 +335,8 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
       <h2 id="play-title">Try your own <em>scenario</em></h2>
       <p class="sub">Move the sliders. See the impact. Your model—not analyst consensus.</p>
       <div class="play-result" aria-live="polite"><span>Modelled value today <strong id="play-value">—</strong></span><span id="play-gap">Fetching latest share price…</span></div>
-      <div class="gauge" aria-hidden="true"><div class="g-track"><i class="g-band" id="g-band"></i><i class="g-mean" id="g-mean"></i><span class="g-quote" id="g-quote"><em id="g-quote-l"></em></span><span class="g-you" id="g-you"><em id="g-you-l"></em></span></div></div>
+      <div class="gauge" id="gauge" aria-hidden="true"><div class="g-track" id="g-track"><i class="g-band" id="g-band"></i><i class="g-mean" id="g-mean"></i><span class="g-quote" id="g-quote"><em id="g-quote-l"></em></span><span class="g-you" id="g-you"><em id="g-you-l"></em></span></div></div>
+      <p class="g-hint">Drag the marker to solve for: <b id="g-hint"></b></p>
       <p class="g-note"><i></i>Analyst 12-month target range A$0.95–1.70, line at the A$1.25 mean. Your marker is a discounted present value, so the two are not like-for-like.</p>
       <div class="play-out">
         <div class="play-chips" aria-live="polite">
@@ -748,9 +752,25 @@ function render(){
     $('cv-px').hidden=false;
   }
 }
+var gScale={lo:0.6,hi:1.9}, gDrag=false;
+function solveValue(k,t,nearest){
+  read();
+  var src=$("r-"+k), saved=inputs[k], min=Number(src.min), max=Number(src.max), lo=min, hi=max, step=Number($("n-"+k).step)||1;
+  var at=function(v){inputs[k]=v;return calc().px};
+  var res={min:min,max:max,saved:saved,pLo:at(lo),pHi:at(hi),v:null};
+  if(t>res.pHi||t<res.pLo){
+    if(!nearest){inputs[k]=saved;return res}
+    t=Math.max(res.pLo,Math.min(res.pHi,t));
+  }
+  for(var i=0;i<50;i++){var mid=(lo+hi)/2;if(at(mid)>=t)hi=mid;else lo=mid}
+  inputs[k]=saved;
+  res.v=Math.max(min,Math.min(max,+((nearest?Math.round(hi/step):Math.ceil(hi/step-1e-6))*step).toFixed(2)));
+  return res;
+}
 function renderPlay(r){
   var q=comparisonReady()?inputs.px:null, last=r.last;
-  var lo=Math.min(0.6,r.px*0.9,q===null?9:q*0.9), hi=Math.max(1.9,r.px*1.08,q===null?0:q*1.08);
+  if(!gDrag) gScale={lo:Math.min(0.6,r.px*0.9,q===null?9:q*0.9),hi:Math.max(1.9,r.px*1.08,q===null?0:q*1.08)};
+  var lo=gScale.lo, hi=gScale.hi;
   var pos=function(v){return Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+"%"};
   $("g-band").style.left=pos(CONSENSUS.low);$("g-band").style.width=((CONSENSUS.high-CONSENSUS.low)/(hi-lo)*100)+"%";
   $("g-mean").style.left=pos(CONSENSUS.mean);
@@ -801,20 +821,24 @@ $("b-bull").addEventListener("click",function(){preset(presets.bull,this)});
 ["bear","base","bull"].forEach(function(n){$("qp-"+n).addEventListener("click",function(){$("b-"+n).click()})});
 $("qp-reset").addEventListener("click",function(){$("b-base").click();$("sv-out").textContent=""});
 $("sv-go").addEventListener("click",function(){
-  var k=$("sv-var").value, t=Number($("sv-target").value), src=$("r-"+k), n=$("n-"+k), out=$("sv-out");
+  var k=$("sv-var").value, t=Number($("sv-target").value), n=$("n-"+k), out=$("sv-out");
   var name=$("sv-var").selectedOptions[0].textContent, unit=k==="mult"?"×":"%";
   if(!Number.isFinite(t)||t<=0){out.textContent="Enter a modelled value above zero.";return}
-  read();
-  var saved=inputs[k], lo=Number(src.min), hi=Number(src.max), step=Number(n.step)||1;
-  var at=function(v){inputs[k]=v;return calc().px};
-  var pLo=at(lo), pHi=at(hi);
-  if(t>pHi||t<pLo){inputs[k]=saved;out.textContent=fmt(t)+" is out of reach using "+name+" alone: between "+lo+unit+" and "+hi+unit+" the model gives "+fmt(pLo)+" to "+fmt(pHi)+". Try another driver.";return}
-  for(var i=0;i<50;i++){var mid=(lo+hi)/2;if(at(mid)>=t)hi=mid;else lo=mid}
-  inputs[k]=saved;
-  var v=Math.min(Number(src.max),+(Math.ceil(hi/step-1e-6)*step).toFixed(2));
-  n.value=v;n.dispatchEvent(new Event("input"));
-  out.textContent=name+" of "+v+unit+" gives "+fmt(calc().px)+", with everything else unchanged. Applied to the sliders (was "+saved+unit+").";
+  var s=solveValue(k,t,false);
+  if(s.v===null){out.textContent=fmt(t)+" is out of reach using "+name+" alone: between "+s.min+unit+" and "+s.max+unit+" the model gives "+fmt(s.pLo)+" to "+fmt(s.pHi)+". Try another driver.";return}
+  n.value=s.v;n.dispatchEvent(new Event("input"));
+  out.textContent=name+" of "+s.v+unit+" gives "+fmt(calc().px)+", with everything else unchanged. Applied to the sliders (was "+s.saved+unit+").";
 });
+function gaugeHint(){$("g-hint").textContent=$("sv-var").selectedOptions[0].textContent}
+$("sv-var").addEventListener("change",gaugeHint);gaugeHint();
+function gaugeTo(e){
+  var rc=$("g-track").getBoundingClientRect(), f=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width));
+  var k=$("sv-var").value, n=$("n-"+k), s=solveValue(k,gScale.lo+f*(gScale.hi-gScale.lo),true);
+  if(Number(n.value)!==s.v){n.value=s.v;n.dispatchEvent(new Event("input"))}
+}
+$("gauge").addEventListener("pointerdown",function(e){gDrag=true;this.classList.add("drag");try{this.setPointerCapture(e.pointerId)}catch(x){}gaugeTo(e);e.preventDefault()});
+$("gauge").addEventListener("pointermove",function(e){if(gDrag)gaugeTo(e)});
+["pointerup","pointercancel"].forEach(function(t){$("gauge").addEventListener(t,function(){if(!gDrag)return;gDrag=false;this.classList.remove("drag");render()})});
 var rT; window.addEventListener("resize",function(){clearTimeout(rT);rT=setTimeout(render,150)});
 
 /* ---- scenario link (state in URL hash) ---- */
