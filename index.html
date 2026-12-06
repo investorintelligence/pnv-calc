@@ -338,6 +338,13 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
       <div class="gauge" id="gauge" aria-hidden="true"><div class="g-track" id="g-track"><i class="g-band" id="g-band"></i><i class="g-mean" id="g-mean"></i><span class="g-quote" id="g-quote"><em id="g-quote-l"></em></span><span class="g-you" id="g-you"><em id="g-you-l"></em></span></div></div>
       <p class="g-hint">Drag the marker to solve for: <b id="g-hint"></b></p>
       <p class="g-note"><i></i>Analyst 12-month target range A$0.95–1.70, line at the A$1.25 mean. Your marker is a discounted present value, so the two are not like-for-like.</p>
+      <div class="play-solve">
+        <b>What do I need to believe?</b>
+        <label>Modelled value of A$ <input type="number" id="sv-target" value="1.25" min="0.05" max="50" step="0.01"></label>
+        <label>by changing <select id="sv-var"><option value="btmG">BTM growth</option><option value="mtxG">MTX first-year growth</option><option value="mar">Target EBITDA margin</option><option value="mult">Exit EBITDA multiple</option></select></label>
+        <button type="button" id="sv-go">Solve</button>
+        <span id="sv-out" role="status"></span>
+      </div>
       <div class="play-out">
         <div class="play-chips" aria-live="polite">
           <div><span id="pc-rev-l">Exit-year revenue</span><b id="pc-rev">—</b></div>
@@ -364,13 +371,6 @@ body.light .srow .t b,body.light .t b{color:var(--ink)}
         <label class="cat" id="qc-fac"><input type="checkbox" id="q-fac">
           <span class="t"><b>New facility delivers</b><i>Hypothetical efficiency gain; execution and ramp-up costs remain risks</i></span>
           <span class="v">+3pts margin</span></label>
-      </div>
-      <div class="play-solve">
-        <b>What do I need to believe?</b>
-        <label>Modelled value of A$ <input type="number" id="sv-target" value="1.25" min="0.05" max="50" step="0.01"></label>
-        <label>by changing <select id="sv-var"><option value="btmG">BTM growth</option><option value="mtxG">MTX first-year growth</option><option value="mar">Target EBITDA margin</option><option value="mult">Exit EBITDA multiple</option></select></label>
-        <button type="button" id="sv-go">Solve</button>
-        <span id="sv-out" role="status"></span>
       </div>
       <div class="play-foot">
         <label><input type="checkbox" id="custom-price"> Use a custom comparison price</label>
