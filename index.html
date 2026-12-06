@@ -266,6 +266,12 @@ body.light .play-chips div,body.light .play-bars{background:rgba(255,255,255,.7)
 .play-presets button:hover{color:var(--ink);border-color:var(--acc)}
 .play-presets button.on{background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(34,211,238,.2));border-color:var(--acc2);color:var(--ink)}
 .play-presets .reset{margin-left:auto;background:none;border-color:transparent;padding:5px 4px}
+.play-grid .row{padding:5px 9px 8px;margin:-5px -9px -8px;border:1px solid transparent;border-radius:9px;transition:background .2s,border-color .2s}
+.play-grid .row.solving{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.55);box-shadow:0 0 18px rgba(52,211,153,.12)}
+.play-grid .row.solving label,.play-grid .row.solving output{color:var(--good)}
+body.light .play-grid .row.solving label,body.light .play-grid .row.solving output{color:#0b7a55}
+.play-grid .row.solving input[type=range]::-webkit-slider-thumb{background:var(--good)}
+.play-grid .row.solving input[type=range]::-moz-range-thumb{background:var(--good)}
 .qwrap{position:relative}
 .qtick{position:absolute;top:1px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--mut);pointer-events:none}
 .play-solve{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;padding:9px 12px;border:1px solid rgba(52,211,153,.55);border-radius:9px;background:rgba(52,211,153,.12);box-shadow:0 0 18px rgba(52,211,153,.12);font-size:12.5px;color:var(--mut)}
@@ -831,7 +837,10 @@ $("sv-go").addEventListener("click",function(){
   n.value=s.v;n.dispatchEvent(new Event("input"));
   out.textContent=name+" of "+s.v+unit+" gives "+fmt(calc().px)+", with everything else unchanged. Applied to the sliders (was "+s.saved+unit+").";
 });
-function gaugeHint(){$("g-hint").textContent=$("sv-var").selectedOptions[0].textContent}
+function gaugeHint(){
+  $("g-hint").textContent=$("sv-var").selectedOptions[0].textContent;
+  quickControls.forEach(function(c){$("q-"+c[0]).closest(".row").classList.toggle("solving",c[0]===$("sv-var").value)});
+}
 $("sv-var").addEventListener("change",gaugeHint);gaugeHint();
 function gaugeTo(e){
   var rc=$("g-track").getBoundingClientRect(), f=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width));
