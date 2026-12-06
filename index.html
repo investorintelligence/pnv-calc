@@ -272,6 +272,11 @@ body.light .play-chips div,body.light .play-bars{background:rgba(255,255,255,.7)
 body.light .play-grid .row.solving label,body.light .play-grid .row.solving output{color:#0b7a55}
 .play-grid .row.solving input[type=range]::-webkit-slider-thumb{background:var(--good)}
 .play-grid .row.solving input[type=range]::-moz-range-thumb{background:var(--good)}
+@keyframes haloRing{0%{transform:scale(1);opacity:.95}100%{transform:scale(4.2);opacity:0}}
+@keyframes haloBox{0%{box-shadow:0 0 0 0 rgba(52,211,153,.75),0 0 18px rgba(52,211,153,.12)}100%{box-shadow:0 0 0 16px rgba(52,211,153,0),0 0 18px rgba(52,211,153,.12)}}
+.g-you.halo::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--good);animation:haloRing .85s ease-out 2;pointer-events:none}
+.play-grid .row.halo,.play-solve.halo{animation:haloBox .85s ease-out 2}
+@media(prefers-reduced-motion:reduce){.g-you.halo::after,.play-grid .row.halo,.play-solve.halo{animation:none}}
 .qwrap{position:relative}
 .qtick{position:absolute;top:1px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--mut);pointer-events:none}
 .play-solve{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;padding:9px 12px;border:1px solid rgba(52,211,153,.55);border-radius:9px;background:rgba(52,211,153,.12);box-shadow:0 0 18px rgba(52,211,153,.12);font-size:12.5px;color:var(--mut)}
@@ -835,6 +840,10 @@ $("sv-go").addEventListener("click",function(){
   var s=solveValue(k,t,false);
   if(s.v===null){out.textContent=fmt(t)+" is out of reach using "+name+" alone: between "+s.min+unit+" and "+s.max+unit+" the model gives "+fmt(s.pLo)+" to "+fmt(s.pHi)+". Try another driver.";return}
   n.value=s.v;n.dispatchEvent(new Event("input"));
+  [$("g-you"),$("q-"+k).closest(".row"),document.querySelector(".play-solve")].forEach(function(el){
+    el.classList.remove("halo");void el.offsetWidth;el.classList.add("halo");
+    clearTimeout(el._halo);el._halo=setTimeout(function(){el.classList.remove("halo")},1800);
+  });
   out.textContent=name+" of "+s.v+unit+" gives "+fmt(calc().px)+", with everything else unchanged. Applied to the sliders (was "+s.saved+unit+").";
 });
 function gaugeHint(){
