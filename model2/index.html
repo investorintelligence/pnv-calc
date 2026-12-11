@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PNV Community Share Price Model 2 — AUD/USD | PolyNovo (ASX:PNV)</title>
-<meta name="description" content="Illustrative PolyNovo (ASX:PNV) scenario model with US sales in US dollars and an adjustable AUD/USD exchange-rate path. Not financial advice.">
+<title>PNV Community Share Price Model 2 — A$ per US$1 | PolyNovo (ASX:PNV)</title>
+<meta name="description" content="Illustrative PolyNovo (ASX:PNV) scenario model with US sales in US dollars and an adjustable exchange-rate path (A$ per US$1). Not financial advice.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://investorintelligence.github.io/pnv-calc/model2/">
 <meta name="theme-color" content="#0b1220">
@@ -188,14 +188,14 @@ footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
       <span class="kicker">PolyNovo · ASX:PNV · Model 2</span> <a href="../" style="font-size:12px;color:var(--acc2);margin-left:6px">← Model 1: consensus &amp; scenario</a>
       <h1>PNV <span>Community Share Price Model</span></h1>
       <p class="h2">Three quarters of sales are in US dollars. What is PNV worth — and how much of that is the Aussie dollar?</p>
-      <p class="cta">Move the sliders and the AUD/USD rate to model your own scenario, then share it with the LINK button</p>
+      <p class="cta">Move the sliders and the exchange rate to model your own scenario, then share it with the LINK button</p>
       <p class="sub">US sales are modelled in US dollars (constant currency, the way PolyNovo reports growth) and translated into A$ along the exchange-rate path you choose. A share of costs is also in US$, which partly offsets the effect. The model rolls forward from FY26 actuals, ramps margins to your exit level and backs out a value per share.</p>
     </div>
     <div class="tright" data-html2canvas-ignore><div class="tbtns"><button class="tbtn" data-x="png" title="Download this page as an image">PNG</button><button class="tbtn" data-x="txt" title="Download scenario as text">TXT</button><button class="tbtn" data-x="link" title="Copy a link to this exact scenario">LINK</button><button class="tbtn" id="theme" title="Toggle theme">☾</button></div><span id="t-msg"></span></div>
   </div>
   <div class="hero-stats">
     <div class="hstat q"><div class="l">PNV last price</div><div class="v" id="q-px">—</div><div class="s" id="q-s">loading…</div></div>
-    <div class="hstat q" style="border-color:var(--good)"><div class="l">AUD/USD today</div><div class="v" id="q-fx">—</div><div class="s" id="q-fx-s">loading…</div></div>
+    <div class="hstat q" style="border-color:var(--good)"><div class="l">US$1 in A$ today</div><div class="v" id="q-fx">—</div><div class="s" id="q-fx-s">loading…</div></div>
     <div class="hstat"><div class="l">US share of FY26 sales</div><div class="v">74%</div><div class="s">US A$102.1m of A$138.4m</div></div>
     <div class="hstat"><div class="l">FY26 FX headwind</div><div class="v">−5.5pts</div><div class="s">US growth +15.6% in A$, +21.1% cc</div></div>
     <div class="hstat"><div class="l">Analyst avg target</div><div class="v">A$1.25</div><div class="s">7 analysts · range A$0.95–1.70</div></div>
@@ -214,7 +214,7 @@ footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
     <p class="gnote"><i></i>Analyst 12-month target range A$0.95–1.70, line at the A$1.25 mean. Your marker is a discounted present value, so the two are not like-for-like.</p>
     <div class="chips" id="chips"></div>
     <div class="pre" id="presets"></div>
-    <div class="fxrow" id="fxp"><span>AUD/USD by the exit year</span></div>
+    <div class="fxrow" id="fxp"><span>A$ per US$1 by the exit year</span></div>
     <div class="yrs" id="s-yrs"></div>
     <div class="cols">
       <div><div class="colh">Sales growth (constant currency)</div><div id="s-mk"></div></div>
@@ -230,7 +230,7 @@ footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
     <span id="x-msg" style="text-transform:none;letter-spacing:0;color:var(--good)"></span>
     <input id="x-url" readonly title="Link to this exact scenario" onclick="this.select()"></div>
   <div class="grid">
-    <div class="panel full"><h3 class="gr">Value per share vs the AUD/USD rate</h3><div id="c-fx"></div>
+    <div class="panel full"><h3 class="gr">Value per share vs the A$ per US$1 rate</h3><div id="c-fx"></div>
       <div class="legend"><span style="--c:var(--acc2)">modelled value today, with the rate held flat at that level</span><span style="--c:rgba(235,116,79,.6)">analyst target range</span><span style="--c:var(--ink)">last price</span><span style="--c:var(--good)">today's rate</span><span style="--c:var(--dim)">FY26 average rate</span></div>
       <p class="hint" id="fx-note"></p></div>
     <div class="panel"><h3>Revenue by segment (A$m, financial year)</h3><div id="c-rev"></div><div class="legend" id="l-revc"></div></div>
@@ -258,8 +258,8 @@ footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
   <details>
     <summary>How the model works &amp; sources</summary>
     <div class="dbody"><ul class="notes">
-      <li><b>US sales in US dollars.</b> FY26 US BTM (A$89.9m) and US MTX (A$12.2m) are converted to US$ at the FY26 average rate (~0.68) and grown in US$ at your constant-currency rates. Each year they are translated back to A$ at the AUD/USD rate for that year.</li>
-      <li><b>Exchange-rate path.</b> Starts at today's rate (ECB reference rate, updated daily) and moves in a straight line to your exit-year rate. Rest-of-world sales are kept in A$ terms; they span several currencies (NZ$, £, €, HK$, ₹) and are not modelled separately.</li>
+      <li><b>US sales in US dollars.</b> FY26 US BTM (A$89.9m) and US MTX (A$12.2m) are converted to US$ at the FY26 average rate (~A$1.47 per US$1) and grown in US$ at your constant-currency rates. Each year they are translated back to A$ at the A$-per-US$1 rate for that year.</li>
+      <li><b>Exchange-rate path.</b> Starts at today's rate (ECB reference rate, updated daily) and moves in a straight line to your exit-year rate (shown as A$ per US$1). Rest-of-world sales are kept in A$ terms; they span several currencies (NZ$, £, €, HK$, ₹) and are not modelled separately.</li>
       <li><b>Natural hedge.</b> PolyNovo's US subsidiary pays its ~132 staff, sales team and logistics in US$, while manufacturing and R&amp;D are mainly in Melbourne in A$. The share of costs in US$ (default 40%) is an estimate, not a company figure: FY26 costs were ~A$131m (employees A$78.8m, corporate &amp; admin A$31.8m ex FX, inventory A$15.2m, R&amp;D A$5.3m); ~132 of ~300 staff are in the US, where sales roles cost more, which puts roughly A$45–55m in US$. A weaker A$ raises both US revenue and US costs in A$; the net effect on profit is larger than on revenue because margins are thin.</li>
       <li><b>Margin.</b> EBITDA margin (at the FY26 average rate) ramps linearly from FY26's 8.1% to the target margin × share achieved by the exit year. Costs are then split into A$ and US$ and the US$ part retranslated each year, so FX moves the reported margin.</li>
       <li><b>Valuation.</b> Exit EV = exit-year EBITDA × multiple; plus exit net cash, divided by diluted shares, discounted at your required return. Same structure as Model 1, so results are comparable.</li>
@@ -286,13 +286,13 @@ const MKS=[
   {k:'g_row',name:'Rest-of-world growth',unit:'%/yr',min:-10,max:40,step:1,d:0,col:'#8b5cf6',hint:'FY26 +21.9% cc: ANZ, UK, India, Hong Kong, Türkiye, DACH'},
   {k:'dec',name:'Growth taper',unit:'%/yr',min:0,max:40,step:1,d:0,hint:'Each year every growth rate shrinks by this share'}];
 const FIN=[
-  {k:'fx1',name:'AUD/USD by the exit year',unit:'US$ per A$1',min:.50,max:.90,step:.005,d:3,fx:true,hint:'Lower = weaker A$ = more A$ per US$ of sales. FY26 averaged ~0.68; 2026 range 0.65–0.73'},
+  {k:'fx1',name:'A$ per US$1 by the exit year',unit:'A$',min:1.11,max:2.00,step:.005,d:3,fx:true,hint:'Higher = weaker A$ = more A$ per US$ of sales. FY26 averaged ~A$1.47; 2026 range A$1.37–1.54'},
   {k:'usdc',name:'Share of costs paid in US$',unit:'%',min:0,max:80,step:1,d:0,fx:true,hint:'Estimate: US team of ~132 and US logistics in US$; manufacturing and R&D in A$'},
   {k:'mar',name:'Target EBITDA margin',unit:'%',min:5,max:35,step:.5,d:1,hint:'At the FY26 average rate. FY26 reported 8.1%'},
   {k:'mult',name:'Exit EV / EBITDA multiple',unit:'×',min:8,max:40,step:1,d:0,hint:'Applied to exit-year EBITDA'}];
 const DET=[
-  {k:'fx0',name:'AUD/USD today (auto from ECB)',unit:'US$',min:.5,max:.9,step:.001,d:3},
-  {k:'fxr',name:'FY26 average AUD/USD (reference)',unit:'US$',min:.55,max:.8,step:.005,d:3},
+  {k:'fx0',name:'A$ per US$1 today (auto from ECB)',unit:'A$',min:1.1,max:2.0,step:.001,d:3},
+  {k:'fxr',name:'FY26 average A$ per US$1 (reference)',unit:'A$',min:1.25,max:1.82,step:.005,d:3},
   {k:'ramp',name:'Margin achieved at exit',unit:'% of target',min:0,max:150,step:5,d:0},
   {k:'cash',name:'Exit net cash / (debt)',unit:'$m',min:-100,max:300,step:5,d:0},
   {k:'shr',name:'Shares on issue',unit:'m',min:600,max:900,step:1,d:0},
@@ -302,9 +302,9 @@ const CATS=[
   {k:'pma',t:'FDA PMA approved',s:'+8%/yr on US BTM (full-thickness burns label)'},
   {k:'mtx',t:'MTX breakout',s:'+15%/yr on US MTX'},
   {k:'fac',t:'New facility delivers',s:'+3pts exit margin'}];
-const REF={yrs:4,g_usb:14,g_usm:85,g_row:18,dec:10,fx1:FACTS.fxSpot,usdc:40,mar:18,mult:22,fx0:FACTS.fxSpot,fxr:FACTS.fxRef,ramp:80,cash:35,shr:691,dil:0,disc:12};
+const REF={yrs:4,g_usb:14,g_usm:85,g_row:18,dec:10,fx1:1/FACTS.fxSpot,usdc:40,mar:18,mult:22,fx0:1/FACTS.fxSpot,fxr:1/FACTS.fxRef,ramp:80,cash:35,shr:691,dil:0,disc:12};
 const PRESETS={Lower:{g_usb:9,g_usm:60,g_row:12,mar:16,mult:18},Reference:{},Higher:{g_usb:18,g_usm:110,g_row:22,mar:20,mult:26}};
-const FXP=[['Weak A$ 0.55',.55],['0.60',.60],['Today',null],['FY26 avg 0.68',FACTS.fxRef],['0.75',.75],['Strong A$ 0.85',.85]];
+const FXP=[['Weak A$ 1.82',1/0.55],['Weak A$ 1.67',1/0.60],['Today',null],['FY26 avg 1.47',1/FACTS.fxRef],['Strong A$ 1.33',1/0.75],['Strong A$ 1.18',1/0.85]];
 const CREF={pma:false,mtx:false,fac:false};
 
 /* ---------- state ---------- */
@@ -313,14 +313,14 @@ let inputs={...REF}, cats={...CREF}, live=FACTS.price, preset='Reference', lastR
 /* ---------- model ---------- */
 function calc(over){
   const I={...inputs,...(over||{})}, rows=[], n=I.yrs;
-  let usb=FACTS.usBtm*I.fxr, usm=FACTS.usMtx*I.fxr, row=FACTS.row;           // US$m, US$m, A$m
+  let usb=FACTS.usBtm/I.fxr, usm=FACTS.usMtx/I.fxr, row=FACTS.row;           // US$m, US$m, A$m
   let gB=(I.g_usb+(cats.pma?8:0))/100, gM=(I.g_usm+(cats.mtx?15:0))/100, gR=I.g_row/100;
   const term=I.mar/100*I.ramp/100+(cats.fac?.03:0);
   for(let i=1;i<=n;i++){
     usb*=1+gB; usm*=1+gM; row*=1+gR; const t=1-I.dec/100; gB*=t; gM*=t; gR*=t;
-    const r=I.fx0+(I.fx1-I.fx0)*(i/n);                                        // rate path, US$ per A$
-    const usd=usb+usm, revCC=usd/I.fxr+row, m=FACTS.m0+(term-FACTS.m0)*(i/n), costCC=revCC*(1-m);
-    const rev=usd/r+row, cost=costCC*(1-I.usdc/100)+costCC*I.usdc/100*I.fxr/r, eb=rev-cost, ebCC=revCC-costCC;
+    const apu=I.fx0+(I.fx1-I.fx0)*(i/n);                                     // A$ per US$1
+    const r=1/apu, usd=usb+usm, revCC=usd*I.fxr+row, m=FACTS.m0+(term-FACTS.m0)*(i/n), costCC=revCC*(1-m);
+    const rev=usd*apu+row, cost=costCC*(1-I.usdc/100)+costCC*I.usdc/100*apu/I.fxr, eb=rev-cost, ebCC=revCC-costCC;
     rows.push({fy:26+i,r,usb,usm,usd,row,a_usb:usb/r,a_usm:usm/r,rev,revCC,eb,ebCC,fxe:eb-ebCC,m:eb/rev,mCC:m,usShare:usd/r/rev});
   }
   const L=rows[n-1], ev=Math.max(0,L.eb)*I.mult, eq=Math.max(0,ev+I.cash), sh=I.shr*(1+I.dil/100), exitPx=eq/sh, pv=exitPx/Math.pow(1+I.disc/100,n);
@@ -370,23 +370,23 @@ function bars(el,series,labels,opt={}){
   el._hv={W,x0:pl,x1:pl+n*bw,at:xv=>{const i=Math.min(n-1,Math.max(0,Math.floor((xv-pl)/bw)));return {x:pl+i*bw+bw/2,html:opt.tip(i)}}};
 }
 function fxChart(el,R){
-  const W=Math.round(Math.max(420,Math.min(1120,el.clientWidth||1120))),nw=W<700,Hh=nw?320:270,pl=44,pr=14,pb=26,pt=16,lo=.50,hi=.90,I=inputs,pts=[];
-  for(let r=lo;r<=hi+1e-9;r+=.005)pts.push([r,flat(r)]);
+  const W=Math.round(Math.max(420,Math.min(1120,el.clientWidth||1120))),nw=W<700,Hh=nw?320:270,pl=44,pr=14,pb=26,pt=16,lo=1.10,hi=2.00,I=inputs,pts=[];
+  for(let a=lo;a<=hi+1e-9;a+=.005)pts.push([a,flat(a)]);
   const vs=pts.map(p=>p[1]),mx=Math.max(CONS.high*1.08,live*1.1,...vs)*1.05,mn=Math.max(0,Math.min(live*.85,CONS.low*.8,...vs)*.92);
   const x=r=>pl+(r-lo)/(hi-lo)*(W-pl-pr),y=v=>pt+(mx-v)/(mx-mn)*(Hh-pt-pb);
   let s=`<svg viewBox="0 0 ${W} ${Hh}" style="aspect-ratio:${W}/${Hh}"><defs><linearGradient id="fxg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>`;
   s+=`<rect x="${pl}" width="${W-pl-pr}" y="${y(CONS.high)}" height="${y(CONS.low)-y(CONS.high)}" fill="rgba(235,116,79,.12)"/><line x1="${pl}" x2="${W-pr}" y1="${y(CONS.mean)}" y2="${y(CONS.mean)}" stroke="var(--cons)" stroke-dasharray="5 4"/><text x="${W-pr-4}" y="${y(CONS.mean)-4}" text-anchor="end" style="fill:var(--cons)">analyst mean A$1.25</text>`;
   for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".5"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">$${v.toFixed(2)}</text>`}
-  for(let r=.5;r<=.9001;r+=nw?.1:.05)s+=`<text x="${x(r)}" y="${Hh-8}" text-anchor="middle">${r.toFixed(2)}</text>`;
+  for(let a=1.2;a<=2.001;a+=nw?.2:.1)s+=`<text x="${x(a)}" y="${Hh-8}" text-anchor="middle">${a.toFixed(1)}</text>`;
   s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(live)}" y2="${y(live)}" stroke="var(--ink)" stroke-width="1" opacity=".7"/><text x="${pl+6}" y="${y(live)-4}" style="fill:var(--ink)">last price ${p$(live)}</text>`;
   const d=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
   s+=`<path d="${d} L${x(hi)} ${Hh-pb} L${x(lo)} ${Hh-pb} Z" fill="url(#fxg)"/><path d="${d}" fill="none" stroke="var(--acc2)" stroke-width="2.6"/>`;
   const vl=(r,col,lab,dy)=>`<line x1="${x(r)}" x2="${x(r)}" y1="${pt}" y2="${Hh-pb}" stroke="${col}" stroke-dasharray="3 3"/><text x="${x(r)+5}" y="${pt+dy}" style="fill:${col};font-weight:700">${lab}</text>`;
-  s+=vl(I.fxr,'var(--dim)','FY26 avg '+fxs(I.fxr),22)+vl(I.fx0,'var(--good)','today '+fxs(I.fx0),10);
-  const yv=flat(I.fx1);s+=`<circle cx="${x(I.fx1)}" cy="${y(yv)}" r="7" fill="var(--good)" stroke="var(--bg)" stroke-width="2"/><text x="${x(I.fx1)}" y="${y(yv)-13}" text-anchor="middle" style="fill:var(--good);font-weight:700">${nw?'':'your exit rate '}${fxs(I.fx1)} → ${p$(yv)}</text>`;
-  s+=`<text x="${pl+4}" y="${Hh-pb-6}" style="fill:var(--dim)">← weaker A$${nw?'':' (more A$ per US$ sale)'}</text><text x="${W-pr-4}" y="${Hh-pb-6}" text-anchor="end" style="fill:var(--dim)">stronger A$ →</text>`;
+  s+=vl(I.fxr,'var(--dim)','FY26 avg '+I.fxr.toFixed(2),22)+vl(I.fx0,'var(--good)','today '+I.fx0.toFixed(2),10);
+  const yv=flat(I.fx1);s+=`<circle cx="${x(I.fx1)}" cy="${y(yv)}" r="7" fill="var(--good)" stroke="var(--bg)" stroke-width="2"/><text x="${x(I.fx1)}" y="${y(yv)-13}" text-anchor="middle" style="fill:var(--good);font-weight:700">${nw?'':'your exit rate '}A$${I.fx1.toFixed(2)} → ${p$(yv)}</text>`;
+  s+=`<text x="${pl+4}" y="${Hh-pb-6}" style="fill:var(--dim)">← strong A$${nw?'':' (fewer A$ per US$ sale)'}</text><text x="${W-pr-4}" y="${Hh-pb-6}" text-anchor="end" style="fill:var(--dim)">stronger A$ →</text>`;
   el.innerHTML=s+`<line class="guide" y1="${pt}" y2="${Hh-pb}" visibility="hidden"/></svg>`;
-  el._hv={W,x0:x(lo),x1:x(hi),at:xv=>{const r=lo+(xv-x(lo))/(x(hi)-x(lo))*(hi-lo),v=flat(r);return {x:xv,html:`<b>AUD/USD ${fxs(r)}</b>Value today <span>${p$(v)}</span><br>vs last price <span>${pct(v/live-1)}</span><br>${(1/r).toFixed(3)} A$ per US$1`}}};
+  el._hv={W,x0:x(lo),x1:x(hi),at:xv=>{const a=lo+(xv-x(lo))/(x(hi)-x(lo))*(hi-lo),v=flat(a);return {x:xv,html:`<b>US$1 = A$${a.toFixed(3)}</b>Value today <span>${p$(v)}</span><br>vs last price <span>${pct(v/live-1)}</span><br>${(1/a).toFixed(3)} US$ per A$1`}}};
 }
 function hover(e){const el=e.currentTarget,hv=el._hv,svg=el.querySelector('svg'),tip=$('tip');if(!hv||!svg)return;
   const rc=svg.getBoundingClientRect(),xv=(e.clientX-rc.left)/rc.width*hv.W,g=svg.querySelector('.guide');
@@ -406,7 +406,7 @@ function render(){
   $('o-pv').textContent=p$(R.pv);
   $('o-pv-s').innerHTML=`<span class="${R.pv>=live?'up':'dn'}">${pct(R.pv/live-1)}</span> vs last price ${p$(live)} · discounted at ${I.disc}%`;
   $('o-fx').innerHTML=`<span class="${fxv>=0?'up':'dn'}">${fxv>=0?'+':'−'}$${Math.abs(fxv).toFixed(3)}</span>`;
-  $('o-fx-s').textContent=`vs constant currency (FY26 avg ${fxs(I.fxr)}): ${p$(cc)} · rate path ${fxs(I.fx0)} → ${fxs(I.fx1)}`;
+  $('o-fx-s').textContent=`vs constant currency (FY26 avg A$${I.fxr.toFixed(2)}): ${p$(cc)} · rate path A$${I.fx0.toFixed(2)} → A$${I.fx1.toFixed(2)}`;
   $('l-rev').textContent=EY+' revenue'; $('o-rev').textContent=m$(L.rev);
   $('o-rev-s').textContent=`US ${(L.usShare*100).toFixed(0)}% · US$${f1(L.usd)}m of US sales at ${fxs(L.r)} · ${m$(L.rev-L.revCC)} from FX`;
   $('l-eb').textContent=EY+' EBITDA'; $('o-eb').textContent=m$(L.eb);
@@ -414,20 +414,20 @@ function render(){
   const lo=Math.min(.6,R.pv*.9,live*.9),hi=Math.max(1.9,R.pv*1.08,live*1.08),ps=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';
   $('g-band').style.left=ps(CONS.low);$('g-band').style.width=((CONS.high-CONS.low)/(hi-lo)*100)+'%';$('g-mean').style.left=ps(CONS.mean);
   $('g-q').style.left=ps(live);$('g-q-l').textContent='Last '+p$(live);$('g-you').style.left=ps(R.pv);$('g-you-l').textContent='You '+p$(R.pv);
-  const be=(()=>{let a=.5,b=.9;if(flat(a)<live||flat(b)>live){return null}for(let i=0;i<40;i++){const m=(a+b)/2;if(flat(m)>=live)a=m;else b=m}return a})();
+  const be=(()=>{let a=1.10,b=2.00;if(flat(a)<live||flat(b)>live){return null}for(let i=0;i<40;i++){const m=(a+b)/2;if(flat(m)>=live)b=m;else a=m}return a})();
   $('chips').innerHTML=[[EY+' US sales','US$'+f1(L.usd)+'m'],['A$ per US$1 in '+EY,(1/L.r).toFixed(3)],['Exit EV',m$(R.ev)],['Exit value / share',p$(R.exitPx)],['Annualised return',pct(R.ret)+' p.a.'],
-    ['AUD/USD where value = last price',be?fxs(be):'outside 0.50–0.90'],['1¢ weaker A$ adds',p$(flat(I.fx1-.01)-flat(I.fx1))+'/share']].map(c=>`<span class="chip">${c[0]} <b>${c[1]}</b></span>`).join('');
+    ['A$ per US$1 where value = last price',be?be.toFixed(2):'outside 1.10–2.00'],['+0.01 A$/US$ adds',p$(flat(I.fx1+.01)-flat(I.fx1))+'/share']].map(c=>`<span class="chip">${c[0]} <b>${c[1]}</b></span>`).join('');
   fxChart($('c-fx'),R);
-  $('fx-note').textContent=`Every point holds your other assumptions and keeps the rate flat at that level across all ${I.yrs} years. Today's rate is ${fxs(I.fx0)} (${(1/I.fx0).toFixed(3)} A$ per US$); the FY26 average was ~${fxs(I.fxr)}.`;
+  $('fx-note').textContent=`Every point holds your other assumptions and keeps the rate flat at that level across all ${I.yrs} years. Today's rate is A$${I.fx0.toFixed(2)} per US$1 (US$${(1/I.fx0).toFixed(3)} per A$); the FY26 average was ~A$${I.fxr.toFixed(2)}.`;
   const Y=R.rows.map(r=>'FY'+r.fy);
   bars($('c-rev'),SEG.map(s=>({col:s.col,vals:R.rows.map(r=>s.usd?r['a_'+s.k]:r.row)})),Y,{totals:R.rows.map(r=>r.rev),
-    tip:i=>{const r=R.rows[i];return `<b>FY${r.fy} · ${m$(r.rev)}</b>US BTM <span>${m$(r.a_usb)}</span> (US$${f1(r.usb)}m)<br>US MTX <span>${m$(r.a_usm)}</span> (US$${f1(r.usm)}m)<br>Rest of world <span>${m$(r.row)}</span><br>AUD/USD <span>${fxs(r.r)}</span>`}});
+    tip:i=>{const r=R.rows[i];return `<b>FY${r.fy} · ${m$(r.rev)}</b>US BTM <span>${m$(r.a_usb)}</span> (US$${f1(r.usb)}m)<br>US MTX <span>${m$(r.a_usm)}</span> (US$${f1(r.usm)}m)<br>Rest of world <span>${m$(r.row)}</span><br>A$ per US$1 <span>${r.r.toFixed(2)}</span>`}});
   bars($('c-eb'),[{col:'var(--acc)',vals:R.rows.map(r=>r.ebCC)},{vals:R.rows.map(r=>r.fxe)}],Y,{totals:R.rows.map(r=>r.eb),
     tip:i=>{const r=R.rows[i];return `<b>FY${r.fy} · EBITDA ${m$(r.eb)}</b>At FY26 rate <span>${m$(r.ebCC)}</span><br>Currency effect <span>${m$(r.fxe)}</span><br>Margin <span>${(r.m*100).toFixed(1)}%</span> at ${fxs(r.r)}`}});
-  $('cmp').innerHTML=[['Strong A$ 0.75',.75],['Today '+fxs(I.fx0),I.fx0],['Weak A$ 0.60',.60]].map(([l,r])=>{const v=flat(r);return `<div><span>${l}</span><b>${p$(v)}</b> <small class="${v>=live?'up':'dn'}">${pct(v/live-1)}</small></div>`}).join('');
+  $('cmp').innerHTML=[['Strong A$ 1.33',1/.75],['Today A$'+I.fx0.toFixed(2),I.fx0],['Weak A$ 1.67',1/.60]].map(([l,r])=>{const v=flat(r);return `<div><span>${l}</span><b>${p$(v)}</b> <small class="${v>=live?'up':'dn'}">${pct(v/live-1)}</small></div>`}).join('');
   const row=(l,fn,cls='',fmt=f1)=>`<tr class="${cls}"><td>${l}</td>${R.rows.map(r=>`<td>${fmt(fn(r))}</td>`).join('')}</tr>`;
   $('t-fc').innerHTML='<tr><th></th>'+Y.map(y=>`<th>${y}</th>`).join('')+'</tr>'+
-    row('AUD/USD',r=>r.r,'',fxs)+row('US BTM (US$m)',r=>r.usb,'sep')+row('US MTX (US$m)',r=>r.usm)+row('US sales (US$m)',r=>r.usd,'tot')+
+    row('A$ per US$1',r=>r.r,'',v=>v.toFixed(2))+row('US BTM (US$m)',r=>r.usb,'sep')+row('US MTX (US$m)',r=>r.usm)+row('US sales (US$m)',r=>r.usd,'tot')+
     row('US BTM',r=>r.a_usb,'sep')+row('US MTX',r=>r.a_usm)+row('Rest of world',r=>r.row)+row('Revenue',r=>r.rev,'tot')+row('US share',r=>r.usShare*100,'',v=>v.toFixed(0)+'%')+
     row('Revenue at FY26 rate',r=>r.revCC,'sep')+row('EBITDA at FY26 rate',r=>r.ebCC)+row('Currency effect on EBITDA',r=>r.fxe)+row('EBITDA',r=>r.eb,'tot')+row('EBITDA margin',r=>r.m*100,'',v=>v.toFixed(1)+'%');
   history.replaceState(null,'','#'+Object.entries(inputs).filter(([k,v])=>v!==REF[k]&&k!=='fx0'&&!(k==='fx1'&&fx1Follow)).map(([k,v])=>k+'='+v).concat(fx0Manual?['fx0='+inputs.fx0]:[]).concat(Object.entries(cats).filter(([k,v])=>v!==CREF[k]).map(([k,v])=>'c_'+k+'='+(v?1:0))).join('&'));
@@ -440,11 +440,11 @@ function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getF
 function saveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 let msgT;function say(t,hold){$('x-msg').textContent=t;$('t-msg').textContent=t;clearTimeout(msgT);if(!hold)msgT=setTimeout(()=>{$('x-msg').textContent='';$('t-msg').textContent=''},2500)}
 function fcRows(){const R=lastR,r=(l,fn,d=1)=>[l,...R.rows.map(x=>fn(x).toFixed(d))];
-  return [['A$m unless stated',...R.rows.map(x=>'FY'+x.fy)],r('AUD/USD',x=>x.r,3),r('US sales US$m',x=>x.usd),r('US BTM',x=>x.a_usb),r('US MTX',x=>x.a_usm),r('Rest of world',x=>x.row),r('Revenue',x=>x.rev),r('EBITDA at FY26 rate',x=>x.ebCC),r('Currency effect',x=>x.fxe),r('EBITDA',x=>x.eb),r('EBITDA margin %',x=>x.m*100)]}
+  return [['A$m unless stated',...R.rows.map(x=>'FY'+x.fy)],r('A$ per US$1',x=>x.r),r('US sales US$m',x=>x.usd),r('US BTM',x=>x.a_usb),r('US MTX',x=>x.a_usm),r('Rest of world',x=>x.row),r('Revenue',x=>x.rev),r('EBITDA at FY26 rate',x=>x.ebCC),r('Currency effect',x=>x.fxe),r('EBITDA',x=>x.eb),r('EBITDA margin %',x=>x.m*100)]}
 function scenarioText(){const R=lastR,I=inputs,pad=(s,n)=>String(s).padEnd(n),line='-'.repeat(64),rows=fcRows(),w=Math.max(...rows.map(r=>r[0].length))+2;
   return ['PNV Community Share Price Model 2 (PolyNovo, ASX:PNV)','Illustrative model, not a forecast and not financial advice.','Exported '+new Date().toLocaleString('en-AU'),'Scenario link: '+location.href,'',
     'RESULTS',line,pad('Modelled value today / share',36)+p$(R.pv)+' ('+pct(R.pv/live-1)+' vs '+p$(live)+')',pad('Exchange-rate effect',36)+p$(R.pv-flat(I.fxr))+' vs FY26 average rate',
-    pad('AUD/USD path',36)+fxs(I.fx0)+' → '+fxs(I.fx1),pad('Exit-year revenue',36)+m$(R.L.rev),pad('Exit-year EBITDA',36)+m$(R.L.eb)+' ('+(R.L.m*100).toFixed(1)+'%)','',
+    pad('A$ per US$1 path',36)+'A$'+I.fx0.toFixed(2)+' → A$'+I.fx1.toFixed(2),pad('Exit-year revenue',36)+m$(R.L.rev),pad('Exit-year EBITDA',36)+m$(R.L.eb)+' ('+(R.L.m*100).toFixed(1)+'%)','',
     'ASSUMPTIONS',line,...ALL().map(s=>pad(s.name,40)+I[s.k].toFixed(s.d)+' '+s.unit),...CATS.map(c=>pad(c.t,40)+(cats[c.k]?'ON':'OFF')),'',
     'FORECAST',line,...rows.map(r=>pad(r[0],w)+r.slice(1).map(v=>String(v).padStart(9)).join(''))].join('\n')}
 function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
@@ -469,10 +469,10 @@ for(const id of ['c-fx','c-rev','c-eb']){$(id).addEventListener('pointermove',ho
 loadHash(); build(); syncInputs();
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,150)});
 function quote(q){$('q-px').textContent=p$(live);$('q-s').innerHTML=q?`<span class="${q.changePercent>=0?'up':'dn'}">${q.changePercent>=0?'+':''}${(+q.changePercent).toFixed(1)}%</span> today · ASX`:`close ${FACTS.priceDate} (live quote unavailable)`}
-function fxq(d,ok){$('q-fx').textContent=fxs(inputs.fx0);$('q-fx-s').textContent=ok?`ECB ref. ${d} · ${(1/inputs.fx0).toFixed(3)} A$ per US$`:`${FACTS.fxDate} (live rate unavailable)`}
+function fxq(d,ok){$('q-fx').textContent='A$'+inputs.fx0.toFixed(2);$('q-fx-s').textContent=ok?`US$1 = A$ · ECB ref. ${d} · US$${(1/inputs.fx0).toFixed(3)} per A$1`:`${FACTS.fxDate} (live rate unavailable)`}
 quote(null); fxq(FACTS.fxDate,false); render();
 fetch('https://pnv-quote.market-quote-relay.workers.dev/').then(r=>r.ok?r.json():Promise.reject()).then(q=>{if(q.price>0){live=q.price;quote(q);render()}}).catch(()=>{});
-fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=USD').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d&&d.rates&&d.rates.USD;if(!(v>0))throw 0;
+fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=USD').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d&&d.rates&&d.rates.USD;if(!(v>0))throw 0;v=1/v;
   if(!fx0Manual){inputs.fx0=+v.toFixed(4);if(fx1Follow)inputs.fx1=inputs.fx0;syncInputs();render()}fxq(d.date,true)}).catch(()=>{});
 </script>
 </body>
