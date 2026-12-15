@@ -469,10 +469,10 @@ for(const id of ['c-fx','c-rev','c-eb']){$(id).addEventListener('pointermove',ho
 loadHash(); build(); syncInputs();
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,150)});
 function quote(q){$('q-px').textContent=p$(live);$('q-s').innerHTML=q?`<span class="${q.changePercent>=0?'up':'dn'}">${q.changePercent>=0?'+':''}${(+q.changePercent).toFixed(1)}%</span> today · ASX`:`close ${FACTS.priceDate} (live quote unavailable)`}
-function fxq(d,ok){$('q-fx').textContent='A$'+inputs.fx0.toFixed(2);$('q-fx-s').textContent=ok?`US$1 = A$ · ECB ref. ${d} · US$${(1/inputs.fx0).toFixed(3)} per A$1`:`${FACTS.fxDate} (live rate unavailable)`}
+function fxq(d,ok){$('q-fx').textContent='A$'+inputs.fx0.toFixed(2);$('q-fx-s').textContent=ok?`ECB reference rate ${new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})} · US$${(1/inputs.fx0).toFixed(3)} per A$1`:`${FACTS.fxDate} (live rate unavailable)`}
 quote(null); fxq(FACTS.fxDate,false); render();
 fetch('https://pnv-quote.market-quote-relay.workers.dev/').then(r=>r.ok?r.json():Promise.reject()).then(q=>{if(q.price>0){live=q.price;quote(q);render()}}).catch(()=>{});
-fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=USD').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d&&d.rates&&d.rates.USD;if(!(v>0))throw 0;v=1/v;
+fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=USD').then(r=>r.ok?r.json():Promise.reject()).then(d=>{let v=d&&d.rates&&d.rates.USD;if(!(v>0))throw 0;v=1/v;
   if(!fx0Manual){inputs.fx0=+v.toFixed(4);if(fx1Follow)inputs.fx1=inputs.fx0;syncInputs();render()}fxq(d.date,true)}).catch(()=>{});
 </script>
 </body>
