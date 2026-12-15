@@ -156,6 +156,17 @@ details[open] summary{border-radius:12px 12px 0 0}
   @page{margin:10mm}
 }
 footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
+.tcol{flex:0 0 33%;max-width:390px;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fxmini{width:100%;background:rgba(17,26,46,.75);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px}
+body.light .fxmini{background:var(--panel)}
+.fxm-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.fxarr{font-size:.7em;margin-left:4px;vertical-align:.12em;font-weight:700}
+.fxarr.up{color:var(--good)}.fxarr.dn{color:var(--bad)}
+.fxm-h b{font-size:15px;color:var(--good);letter-spacing:0;font-variant-numeric:tabular-nums}
+.fxm-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:10.5px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.fxm-f i{font-style:normal;color:var(--dim)}
+#c-fxm svg text{font-size:9px}
+@media(max-width:700px){.tcol{flex-basis:auto;max-width:none;width:100%;align-items:stretch}.tcol .tright{align-self:flex-end}}
 .gauge{position:relative;margin:26px 6px 8px;height:10px;border-radius:5px;background:var(--line)}
 .gauge .band{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,rgba(235,116,79,.45),rgba(235,116,79,.85))}
 .gauge .mean{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--cons)}
@@ -191,7 +202,10 @@ footer{color:var(--dim);font-size:11.5px;padding:18px 0 30px}
       <p class="cta">Move the sliders and the exchange rate to model your own scenario, then share it with the LINK button</p>
       <p class="sub">US sales are modelled in US dollars (constant currency, the way PolyNovo reports growth) and translated into A$ along the exchange-rate path you choose. A share of costs is also in US$, which partly offsets the effect. The model rolls forward from FY26 actuals, ramps margins to your exit level and backs out a value per share.</p>
     </div>
+    <div class="tcol">
     <div class="tright" data-html2canvas-ignore><div class="tbtns"><button class="tbtn" data-x="png" title="Download this page as an image">PNG</button><button class="tbtn" data-x="txt" title="Download scenario as text">TXT</button><button class="tbtn" data-x="link" title="Copy a link to this exact scenario">LINK</button><button class="tbtn" id="theme" title="Toggle theme">☾</button></div><span id="t-msg"></span></div>
+      <div class="fxmini"><div class="fxm-h"><span>A$ per US$1 · 12 months</span><b id="fxm-last">—</b></div><div id="c-fxm"><svg viewBox="0 0 360 96"></svg></div><div class="fxm-f" id="fxm-f">loading…</div></div>
+    </div>
   </div>
   <div class="hero-stats">
     <div class="hstat q"><div class="l">PNV last price</div><div class="v" id="q-px">—</div><div class="s" id="q-s">loading…</div></div>
@@ -396,6 +410,34 @@ function hover(e){const el=e.currentTarget,hv=el._hv,svg=el.querySelector('svg')
   tip.style.left=Math.min(innerWidth-tw-8,Math.max(8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}
 function unhover(e){$('tip').style.display='none';const g=e.currentTarget.querySelector('.guide');if(g)g.setAttribute('visibility','hidden')}
 
+/* ---------- 12-month FX mini chart ---------- */
+let fxHist=null, fxLive=null;
+function fxArrow(){
+  if(!fxHist||fxHist.length<2)return '';
+  const L=fxHist[fxHist.length-1], cur=fxLive&&fxLive.d>L[0]?fxLive.v:L[1], prev=fxLive&&fxLive.d>L[0]?L[1]:fxHist[fxHist.length-2][1], ch=cur/prev-1;
+  if(Math.abs(ch)<1e-6)return '';
+  return `<span class="fxarr ${ch>0?'up':'dn'}" title="${ch>0?'Up':'Down'} ${(Math.abs(ch)*100).toFixed(2)}% on the previous ECB fix">${ch>0?'▲':'▼'} ${(Math.abs(ch)*100).toFixed(2)}%</span>`;
+}
+function fxMini(){
+  const el=$('c-fxm');if(!fxHist||!fxHist.length)return;
+  const W=360,Hh=96,pl=30,pr=6,pt=8,pb=16,v=fxHist.map(p=>p[1]),n=v.length;
+  const lo=Math.min(...v),hi=Math.max(...v),pd=(hi-lo)*.12||.01,mn=lo-pd,mx=hi+pd;
+  const x=i=>pl+i/(n-1)*(W-pl-pr),y=a=>pt+(mx-a)/(mx-mn)*(Hh-pt-pb);
+  const d=v.map((a,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(a).toFixed(1)).join(' ');
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" style="aspect-ratio:${W}/${Hh}"><defs><linearGradient id="fxmg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".3"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>`;
+  for(const a of [hi,(hi+lo)/2,lo])s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)" stroke-width=".5"/><text x="${pl-4}" y="${y(a)+3}" text-anchor="end">${a.toFixed(2)}</text>`;
+  const fr=inputs.fxr;if(fr>mn&&fr<mx)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(fr)}" y2="${y(fr)}" stroke="var(--dim)" stroke-dasharray="3 3"/><text x="${W-pr}" y="${y(fr)-3}" text-anchor="end" style="fill:var(--dim)">FY26 avg</text>`;
+  const mo=new Set();fxHist.forEach((p,i)=>{const m=p[0].slice(0,7);if(!mo.has(m)){mo.add(m);if(mo.size%3===1)s+=`<text x="${x(i)}" y="${Hh-4}" text-anchor="middle">${new Date(p[0]+'T00:00:00').toLocaleDateString('en-AU',{month:'short'})}</text>`}});
+  s+=`<path d="${d} L${x(n-1)} ${Hh-pb} L${x(0)} ${Hh-pb} Z" fill="url(#fxmg)"/><path d="${d}" fill="none" stroke="var(--good)" stroke-width="1.8"/>`;
+  s+=`<circle cx="${x(n-1)}" cy="${y(v[n-1])}" r="3.5" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/>`;
+  el.innerHTML=s+`<line class="guide" y1="${pt}" y2="${Hh-pb}" visibility="hidden"/></svg>`;
+  const fd=dt=>new Date(dt+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'});
+  el._hv={W,x0:x(0),x1:x(n-1),at:xv=>{const i=Math.max(0,Math.min(n-1,Math.round((xv-pl)/(W-pl-pr)*(n-1))));return {x:x(i),html:`<b>A$${v[i].toFixed(3)} per US$1</b>${fd(fxHist[i][0])}<br>US$${(1/v[i]).toFixed(4)} per A$1`}}};
+  const iL=v.indexOf(lo),iH=v.indexOf(hi),ch=v[n-1]/v[0]-1;
+  $('fxm-last').innerHTML='A$'+v[n-1].toFixed(3)+fxArrow();
+  $('fxm-f').innerHTML=`<span>Low A$${lo.toFixed(2)} <i>${fd(fxHist[iL][0])}</i></span><span>High A$${hi.toFixed(2)} <i>${fd(fxHist[iH][0])}</i></span><span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${(ch*100).toFixed(1)}% · ${ch>=0?'weaker':'stronger'} A$</span>`;
+}
+
 /* ---------- render ---------- */
 function render(){
   const R=lastR=calc(),I=inputs,L=R.L,EY='FY'+L.fy,cc=flat(I.fxr),fxv=R.pv-cc;
@@ -465,15 +507,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 /* ---------- boot ---------- */
 $('theme').addEventListener('click',()=>{const l=document.body.classList.toggle('light');try{localStorage.setItem('pnv2-theme',l?'light':'dark')}catch(e){}$('theme').textContent=l?'☀':'☾'});
 try{if(localStorage.getItem('pnv2-theme')==='light'){document.body.classList.add('light');$('theme').textContent='☀'}}catch(e){}
-for(const id of ['c-fx','c-rev','c-eb']){$(id).addEventListener('pointermove',hover);$(id).addEventListener('pointerleave',unhover)}
+for(const id of ['c-fx','c-rev','c-eb','c-fxm']){$(id).addEventListener('pointermove',hover);$(id).addEventListener('pointerleave',unhover)}
 loadHash(); build(); syncInputs();
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{render();fxMini()},150)});
 function quote(q){$('q-px').textContent=p$(live);$('q-s').innerHTML=q?`<span class="${q.changePercent>=0?'up':'dn'}">${q.changePercent>=0?'+':''}${(+q.changePercent).toFixed(1)}%</span> today · ASX`:`close ${FACTS.priceDate} (live quote unavailable)`}
-function fxq(d,ok){$('q-fx').textContent='A$'+inputs.fx0.toFixed(2);$('q-fx-s').textContent=ok?`ECB reference rate ${new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})} · US$${(1/inputs.fx0).toFixed(3)} per A$1`:`${FACTS.fxDate} (live rate unavailable)`}
+function fxq(d,ok,lv){if(ok)fxLive={d,v:lv};$('q-fx').innerHTML='A$'+(ok?lv:inputs.fx0).toFixed(2)+(ok?fxArrow():'');$('q-fx-s').textContent=ok?`ECB reference rate ${new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})} · US$${(1/lv).toFixed(3)} per A$1`:`${FACTS.fxDate} (live rate unavailable)`}
 quote(null); fxq(FACTS.fxDate,false); render();
 fetch('https://pnv-quote.market-quote-relay.workers.dev/').then(r=>r.ok?r.json():Promise.reject()).then(q=>{if(q.price>0){live=q.price;quote(q);render()}}).catch(()=>{});
 fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=USD').then(r=>r.ok?r.json():Promise.reject()).then(d=>{let v=d&&d.rates&&d.rates.USD;if(!(v>0))throw 0;v=1/v;
-  if(!fx0Manual){inputs.fx0=+v.toFixed(4);if(fx1Follow)inputs.fx1=inputs.fx0;syncInputs();render()}fxq(d.date,true)}).catch(()=>{});
+  if(!fx0Manual){inputs.fx0=+v.toFixed(4);if(fx1Follow)inputs.fx1=inputs.fx0;syncInputs();render()}fxq(d.date,true,v)}).catch(()=>{});
+{const t=new Date(),f=new Date(t);f.setFullYear(t.getFullYear()-1);const iso=d=>d.toISOString().slice(0,10);
+fetch(`https://api.frankfurter.dev/v1/${iso(f)}..?base=AUD&symbols=USD`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  fxHist=Object.entries(d.rates||{}).filter(([,o])=>o.USD>0).map(([k,o])=>[k,1/o.USD]).sort((a,b)=>a[0]<b[0]?-1:1);if(fxHist.length<10)throw 0;fxMini();if(fxLive)$('q-fx').innerHTML='A$'+fxLive.v.toFixed(2)+fxArrow()})
+  .catch(()=>{$('fxm-f').textContent='12-month history unavailable'})}
 </script>
 </body>
 </html>
